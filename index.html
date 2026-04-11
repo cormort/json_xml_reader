@@ -1,595 +1,563 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JSON/XML/CSV/XLS/XLSX轉換與分析儀表板</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <style>
-        .hidden { display: none !important; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            line-height: 1.6; color: #333; max-width: 1200px;
-            margin: 20px auto; padding: 0 20px; background-color: #f4f7f6;
-        }
-        .header-container { position: relative; text-align: center; margin-bottom: 30px; }
-        h1 { color: #2c3e50; margin: 0; }
-        #lang-toggle-btn {
-            position: absolute; top: 50%; right: 0; transform: translateY(-50%);
-            padding: 5px 12px; font-size: 0.9em; background-color: #7f8c8d; color: white;
-            border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s;
-        }
-        #lang-toggle-btn:hover { background-color: #95a5a6; }
-        h2 { color: #2c3e50; border-bottom: 2px solid #e0e0e0; padding-bottom: 10px; text-align: center; margin-bottom: 20px; }
-        #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.8); z-index: 9999; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 20px; }
-        .spinner { border: 8px solid #f3f3f3; border-top: 8px solid #3498db; border-radius: 50%; width: 60px; height: 60px; animation: spin 1s linear infinite; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        
-        .input-section-container { display: flex; flex-direction: column; gap: 20px; margin-bottom: 20px; }
-        #drop-area { border: 2px dashed #bdc3c7; border-radius: 8px; padding: 40px; text-align: center; cursor: pointer; background-color: #fff; transition: background-color 0.3s, border-color 0.3s; }
-        #drop-area.highlight { border-color: #3498db; background-color: #ecf5ff; }
-        #file-input { display: none; }
-        
-        .api-input-box { background-color: #fff; padding: 20px; border-radius: 8px; border: 1px solid #e0e0e0; display: flex; gap: 10px; align-items: center; }
-        #api-url-input { flex-grow: 1; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 1em; }
-        #fetch-api-btn { padding: 12px 25px; font-size: 1em; color: #fff; background-color: #2c3e50; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap; transition: background-color 0.3s; }
-        #fetch-api-btn:hover { background-color: #34495e; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>資料分析與轉換儀表板</title>
+<style>
+:root {
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f8f9fa;
+  --color-background-tertiary: #f1f3f5;
+  --color-background-info: #e3f2fd;
+  --color-border-secondary: #dee2e6;
+  --color-border-tertiary: #e9ecef;
+  --color-text-primary: #212529;
+  --color-text-secondary: #495057; /* 加深次要文字顏色以提升對比度 */
+  --color-text-info: #1976d2;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+}
 
-        .content-box { background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; }
-        #post-load-controls { text-align: center; }
-        #generate-btn { padding: 12px 25px; font-size: 1.1em; color: #fff; background-color: #3498db; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s; margin-top: 10px; }
-        
-        .table-actions-container { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; margin-bottom: 20px; align-items: center; }
-        .table-search-controls { display: flex; gap: 10px; width: 100%; max-width: 600px; }
-        #search-input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
-        #search-btn { padding: 10px 20px; font-size: 1em; color: #fff; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap; background-color: #3498db; }
-        .export-buttons-group { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; }
-        .export-buttons-group button { padding: 10px 20px; font-size: 1em; color: #fff; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap; flex-grow: 1; max-width: 180px; transition: background-color 0.3s; }
-        #export-excel-btn { background-color: #27ae60; }
-        #export-csv-btn { background-color: #f39c12; }
-        #export-json-btn { background-color: #e74c3c; }
-        #export-xml-btn { background-color: #9b59b6; }
-        .export-buttons-group button:disabled { background-color: #95a5a6; cursor: not-allowed; }
-        
-        #filter-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
-        .filter-control label { margin-bottom: 5px; font-weight: bold; font-size: 0.9em; color: #34495e; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .filter-control select { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #bdc3c7; }
-        
-        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #ddd; overflow-wrap: break-word; word-break: break-word; font-size: 0.95em; }
-        th { background-color: #f8f9fa; }
-        th.sortable { cursor: pointer; } th.sortable:hover { background-color: #e9e9e9; }
-        th.sortable::after { content: ''; display: inline-block; width: 1em; text-align: center; margin-left: 5px; opacity: 0.5; }
-        th.sort-asc::after { content: '▲'; opacity: 1; } th.sort-desc::after { content: '▼'; opacity: 1; }
+*{box-sizing:border-box;margin:0;padding:0}
+/* 全局基礎字體放大 */
+body{font-family:var(--font-sans); font-size:16px; background:var(--color-background-tertiary); color:var(--color-text-primary); line-height: 1.5;}
+.hidden{display:none!important}
 
-        .viz-controls { display: flex; gap: 15px; margin-bottom: 20px; align-items: center; justify-content: center;}
-        .viz-controls select { padding: 8px; border-radius: 4px; border: 1px solid #ccc; font-size: 1em; }
-        .chart-container { position: relative; height: 400px; width: 100%; }
-        
-        /* 統計表格專用樣式 */
-        #stats-table th { background-color: #2c3e50; color: white; }
-        #stats-table td.num-cell { text-align: right; font-family: monospace; }
-        #stats-table td.type-num { color: #e67e22; font-weight: bold; }
-        #stats-table td.type-str { color: #2980b9; font-weight: bold; }
-    </style>
+/* 滿版佈局：移除 max-width，使用 vw 確保左右留白彈性 */
+.page{width:100%; padding:2vw 4vw;}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem; flex-wrap: wrap; gap: 1rem;}
+.topbar h1{font-size:28px;font-weight:600;}
+.lang-btn{font-size:16px;padding:8px 18px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer; transition: all 0.2s;}
+.lang-btn:hover{background:var(--color-background-secondary); color: var(--color-text-primary);}
+
+/* RWD 輸入區塊 */
+.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+@media(max-width:860px){.input-grid{grid-template-columns:1fr}}
+.card{background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.02);}
+.card-title{font-size:16px;font-weight:600;color:var(--color-text-secondary);margin-bottom:16px;text-transform:uppercase;letter-spacing:0.04em}
+
+.api-row{display:flex;gap:12px;align-items:center}
+/* RWD API 手機版佈局 */
+@media(max-width:480px){ .api-row{flex-direction: column; align-items: stretch;} }
+.api-row input{flex:1;font-size:16px;padding:12px 16px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary); transition: border-color 0.2s;}
+.api-row input:focus{outline:none;border-color:#3498db;box-shadow:0 0 0 3px rgba(52,152,219,0.15)}
+.btn-primary{font-size:16px;padding:12px 24px;border:none;border-radius:var(--border-radius-md);background:#3498db;color:#fff;cursor:pointer;white-space:nowrap;font-weight:500; transition: background 0.2s;}
+.btn-primary:hover{background:#2980b9}
+
+.dropzone{border:2px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:3rem 2rem;text-align:center;cursor:pointer;background:var(--color-background-primary);transition:all 0.2s; display:flex; flex-direction: column; align-items: center; justify-content: center;}
+.dropzone:hover,.dropzone.hl{border-color:#3498db;background:var(--color-background-info)}
+.dropzone-icon{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center}
+.dropzone-icon svg {width: 28px; height: 28px; stroke: #6c757d;}
+.dropzone p{font-size:16px;color:var(--color-text-secondary)}
+.dropzone em{font-style:normal;color:#3498db; font-weight: 500;}
+
+.status-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--color-background-secondary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:20px; flex-wrap: wrap; gap: 12px;}
+.status-bar .info{font-size:16px;font-weight: 500;color:var(--color-text-primary)}
+.status-bar .info span{color:var(--color-text-secondary);font-size:14px;margin-left:8px; font-weight: normal;}
+
+/* 指標區 RWD */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.metrics{grid-template-columns:1fr}}
+.metric{background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:20px;text-align:center; box-shadow: 0 2px 8px rgba(0,0,0,0.02);}
+.metric-label{font-size:15px;color:var(--color-text-secondary);margin-bottom:8px; font-weight: 500;}
+.metric-value{font-size:32px;font-weight:700;color:var(--color-text-primary)}
+.metric-value.blue{color:#3498db}
+
+.section{margin-bottom:20px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px; flex-wrap: wrap; gap: 12px;}
+.section-title{font-size:20px;font-weight:600}
+
+/* 篩選與搜尋區塊 */
+.filter-search-row { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.search-wrap{flex:1; min-width:280px; position:relative}
+.search-wrap input{width:100%;font-size:16px;padding:12px 16px 12px 42px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary); transition: all 0.2s;}
+.search-wrap input:focus{background: var(--color-background-primary); outline:none;border-color:#3498db;box-shadow:0 0 0 3px rgba(52,152,219,0.15)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:0.5;font-size:20px}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px; width: 100%;}
+.filter-group label{display:block;font-size:14px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.filter-group select{width:100%;font-size:15px;padding:10px 12px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary); cursor: pointer; transition: all 0.2s;}
+.filter-group select:focus{background: var(--color-background-primary); outline:none;border-color:#3498db;}
+
+/* Tabs 樣式放大並支援水平滑動 */
+.tabs-nav { display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 2px solid var(--color-border-tertiary); padding-bottom: 0px; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch;}
+/* 隱藏滾動條但保持功能 */
+.tabs-nav::-webkit-scrollbar { display: none; }
+.tabs-nav { -ms-overflow-style: none; scrollbar-width: none; }
+
+.tab-btn-nav { background: transparent; border: none; font-size: 18px; font-weight: 600; color: var(--color-text-secondary); padding: 12px 24px; cursor: pointer; position: relative; transition: all 0.2s; border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;}
+.tab-btn-nav:hover { background: var(--color-background-tertiary); color: var(--color-text-primary);}
+.tab-btn-nav.active { color: #3498db; }
+.tab-btn-nav.active::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 3px; background: #3498db; border-radius: 3px 3px 0 0;}
+.tab-pane { display: none; animation: fadeIn 0.4s ease; }
+.tab-pane.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* 視覺化與表格區 */
+.viz-row{display:flex;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.viz-row label{font-size:15px; font-weight: 500; color:var(--color-text-secondary)}
+.viz-row select{font-size:15px;padding:10px 14px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary); cursor:pointer;}
+.chart-wrap{position:relative;height:450px;width:100%} /* 圖表高度拉高 */
+
+.table-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between; flex-wrap:wrap;margin-bottom:16px}
+.export-group{display:flex;gap:10px;flex-wrap:wrap}
+.btn-export{font-size:14px;font-weight:600;padding:10px 18px;border:none;border-radius:var(--border-radius-md);cursor:pointer;color:#fff; transition: opacity 0.2s, transform 0.1s;}
+.btn-export:active{transform: scale(0.96);}
+.btn-export:disabled{opacity:0.4;cursor:not-allowed}
+.btn-xlsx{background:#27ae60}
+.btn-csv{background:#f39c12}
+.btn-json{background:#e74c3c}
+.btn-xml{background:#9b59b6}
+
+/* 表格大字體與優化 */
+.data-table, .stats-table {width:100%;border-collapse:collapse;font-size:15px; text-align: left;}
+.data-table{table-layout:fixed}
+.data-table th, .stats-table th {padding:14px 16px;background:var(--color-background-secondary);border-bottom:2px solid var(--color-border-secondary);font-weight:600;font-size:15px;color:var(--color-text-primary);cursor:pointer;user-select:none; white-space: nowrap;}
+.data-table th:hover {background: var(--color-border-tertiary);}
+.data-table td, .stats-table td {padding:14px 16px;border-bottom:1px solid var(--color-border-tertiary);color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.data-table tr:hover td, .stats-table tr:hover td {background:var(--color-background-secondary)}
+.sort-asc::after{content:" ↑";color:#3498db;font-weight:bold;}
+.sort-desc::after{content:" ↓";color:#3498db;font-weight:bold;}
+
+.stats-table td.num{text-align:right;font-family:var(--font-mono);font-size:15px; font-weight:500;}
+.pill-num{display:inline-block;font-size:13px;padding:4px 12px;border-radius:20px;background:#e67e2215;color:#d35400;font-weight:600}
+.pill-cat{display:inline-block;font-size:13px;padding:4px 12px;border-radius:20px;background:#3498db15;color:#2980b9;font-weight:600}
+
+.loader-overlay{position:fixed;inset:0;background:rgba(255,255,255,0.9);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.spinner{width:48px;height:48px;border:4px solid var(--color-border-secondary);border-top-color:#3498db;border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-size:18px;font-weight:500;color:var(--color-text-secondary)}
+
+.empty{text-align:center;padding:4rem 2rem;color:var(--color-text-secondary);font-size:16px; background:var(--color-background-secondary); border-radius: var(--border-radius-lg);}
+</style>
 </head>
 <body>
-    <div id="loader" class="hidden">
-        <div class="spinner"></div>
-        <p data-lang-key="loaderText">資料處理中，請稍候...</p>
+
+<div id="loader" class="loader-overlay hidden">
+  <div class="spinner"></div>
+  <p class="loader-text" id="loader-text">處理中，請稍候...</p>
+</div>
+
+<div class="page">
+  <div class="topbar">
+    <h1 id="page-title">資料分析與轉換儀表板</h1>
+    <button class="lang-btn" id="lang-btn">English</button>
+  </div>
+
+  <div class="input-grid">
+    <div class="card">
+      <div class="card-title" id="ct-api">API 來源</div>
+      <div class="api-row">
+        <input type="text" id="api-url" placeholder="輸入 API 網址 (JSON / XML / CSV)..." />
+        <button class="btn-primary" id="fetch-btn">載入資料</button>
+      </div>
+    </div>
+    <div class="dropzone" id="dropzone">
+      <div class="dropzone-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <p id="drop-text">拖曳或<em>點擊選擇</em>檔案 (JSON / XML / CSV / Excel)</p>
+      <input type="file" id="file-input" accept=".json,.xml,.csv,.xls,.xlsx" style="display:none">
+    </div>
+  </div>
+
+  <div id="status-bar" class="status-bar hidden">
+    <div class="info" id="status-text"></div>
+    <button class="btn-primary" id="gen-btn">生成分析報表</button>
+  </div>
+
+  <div id="main" class="hidden">
+
+    <div class="metrics" id="metrics-row">
+      <div class="metric"><div class="metric-label" id="ml-total">總筆數</div><div class="metric-value blue" id="mv-total">—</div></div>
+      <div class="metric"><div class="metric-label" id="ml-cols">總欄位數</div><div class="metric-value" id="mv-cols">—</div></div>
+      <div class="metric"><div class="metric-label" id="ml-filtered">篩選後筆數</div><div class="metric-value" id="mv-filtered">—</div></div>
+      <div class="metric"><div class="metric-label" id="ml-num">數值型欄位</div><div class="metric-value" id="mv-num">—</div></div>
     </div>
 
-    <div class="header-container">
-        <h1 data-lang-key="pageTitle">資料分析與轉換儀表板</h1>
-        <button id="lang-toggle-btn">English</button>
-    </div>
-    
-    <div class="input-section-container">
-        <div class="api-input-box">
-            <input type="text" id="api-url-input" data-lang-key="apiUrlPlaceholder" placeholder="輸入 API 網址 (回傳需為 JSON/XML/CSV 格式)...">
-            <button id="fetch-api-btn" data-lang-key="fetchApiBtn">載入 API 資料</button>
+    <div class="card section">
+      <div class="section-head" style="margin-bottom: 12px;">
+        <div class="section-title" id="st-filter">全域資料篩選與搜尋</div>
+      </div>
+      <div class="filter-search-row">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="search" placeholder="關鍵字搜尋所有欄位...">
         </div>
-        <div id="drop-area">
-            <input type="file" id="file-input" accept=".json, .xml, .csv, .xls, .xlsx">
-            <p data-lang-key="dropAreaPrompt">拖曳 JSON、XML、CSV 或 Excel (.xls, .xlsx) 檔案到這裡，或點擊選擇檔案</p>
-        </div>
+      </div>
+      <div class="filter-grid" id="filter-grid"></div>
     </div>
 
-    <div id="post-load-controls" class="content-box hidden">
-        <p id="file-status" style="font-weight:bold; color:#2c3e50; font-size:1.1em;"></p>
-        <button id="generate-btn" data-lang-key="generateBtn">生成分析報表</button>
+    <div class="tabs-nav">
+      <button class="tab-btn-nav active" data-target="pane-overview" id="tab-overview">分析摘要與視覺化</button>
+      <button class="tab-btn-nav" data-target="pane-data" id="tab-data">資料明細與匯出</button>
     </div>
 
-    <div id="main-content" class="hidden">
-        <div class="content-box">
-            <h2 data-lang-key="filterTitle">多維度資料篩選</h2>
-            <div id="filter-container"></div>
+    <div id="pane-overview" class="tab-pane active">
+      <div class="card section">
+        <div class="section-head">
+          <div class="section-title" id="st-viz">資料視覺化</div>
         </div>
+        <div class="viz-row">
+          <label id="vl-col">分析欄位：</label>
+          <select id="viz-col"></select>
+          <label id="vl-type" style="margin-left:12px;">圖表類型：</label>
+          <select id="viz-type">
+            <option value="bar">長條圖 (Bar Chart)</option>
+            <option value="pie">圓餅圖 (Pie Chart)</option>
+            <option value="line">折線圖 (Line Chart)</option>
+          </select>
+        </div>
+        <div class="chart-wrap"><canvas id="chart"></canvas></div>
+      </div>
 
-        <div class="content-box">
-            <h2 data-lang-key="statsTitle">欄位敘述統計 (Descriptive Statistics)</h2>
-            <div style="overflow-x: auto;">
-                <table id="stats-table">
-                    <thead>
-                        <tr>
-                            <th data-lang-key="statColName">欄位名稱</th>
-                            <th data-lang-key="statType">資料性質</th>
-                            <th data-lang-key="statValid">有效筆數</th>
-                            <th data-lang-key="statMean">平均值</th>
-                            <th data-lang-key="statMax">最大值</th>
-                            <th data-lang-key="statMin">最小值</th>
-                            <th data-lang-key="statVar">變異數</th>
-                        </tr>
-                    </thead>
-                    <tbody id="stats-tbody"></tbody>
-                </table>
-            </div>
+      <div class="card section">
+        <div class="section-head">
+          <div class="section-title" id="st-stats">敘述統計 (Descriptive Statistics)</div>
         </div>
-
-        <div class="content-box">
-            <h2 data-lang-key="vizTitle">資料視覺化 (Data Visualization)</h2>
-            <div class="viz-controls">
-                <label data-lang-key="vizSelectCol">分析欄位：</label>
-                <select id="viz-column-select"></select>
-                <label data-lang-key="vizSelectType">圖表類型：</label>
-                <select id="viz-type-select">
-                    <option value="bar">長條圖 (Bar Chart)</option>
-                    <option value="pie">圓餅圖 (Pie Chart)</option>
-                    <option value="line">折線圖 (Line Chart)</option>
-                </select>
-            </div>
-            <div class="chart-container">
-                <canvas id="data-chart"></canvas>
-            </div>
+        <div style="overflow-x:auto; -webkit-overflow-scrolling: touch;">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th id="sh-col">欄位名稱</th>
+                <th id="sh-type">類型</th>
+                <th id="sh-n" style="text-align: right;">有效筆數</th>
+                <th id="sh-mean" style="text-align: right;">平均值</th>
+                <th id="sh-max" style="text-align: right;">最大值</th>
+                <th id="sh-min" style="text-align: right;">最小值</th>
+                <th id="sh-var" style="text-align: right;">變異數/唯一值</th>
+              </tr>
+            </thead>
+            <tbody id="stats-body"></tbody>
+          </table>
         </div>
-
-        <div class="content-box">
-            <h2 data-lang-key="tableTitle">資料明細與匯出</h2>
-            <div class="table-actions-container">
-                <div class="table-search-controls">
-                    <input type="text" id="search-input" data-lang-key="searchInputPlaceholder" placeholder="關鍵字搜尋...">
-                    <button id="search-btn" data-lang-key="searchBtn">過濾結果</button>
-                </div>
-                <div class="export-buttons-group">
-                    <button id="export-excel-btn" disabled data-lang-key="exportExcelBtn">匯出 Excel</button>
-                    <button id="export-csv-btn" disabled data-lang-key="exportCsvBtn">匯出 CSV</button>
-                    <button id="export-json-btn" disabled data-lang-key="exportJsonBtn">匯出 JSON</button>
-                    <button id="export-xml-btn" disabled data-lang-key="exportXmlBtn">匯出 XML</button>
-                </div>
-            </div>
-            <div id="table-container" style="overflow-x: auto;"></div>
-        </div>
+      </div>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const translations = {
-                'zh': {
-                    pageTitle: '資料分析與轉換儀表板', toggleLangBtn: 'English',
-                    dropAreaPrompt: '拖曳 JSON、XML、CSV 或 Excel (.xls, .xlsx) 檔案到這裡，或點擊選擇檔案',
-                    apiUrlPlaceholder: '輸入 API 網址 (回傳需為 JSON/XML/CSV 格式)...',
-                    fetchApiBtn: '載入 API 資料', generateBtn: '生成分析報表',
-                    filterTitle: '多維度資料篩選', tableTitle: '資料明細與匯出',
-                    statsTitle: '欄位敘述統計 (Descriptive Statistics)', vizTitle: '資料視覺化 (Data Visualization)',
-                    statColName: '欄位名稱', statType: '資料性質', statValid: '有效筆數', statMean: '平均值', statMax: '最大值', statMin: '最小值', statVar: '變異數',
-                    vizSelectCol: '分析欄位：', vizSelectType: '圖表類型：',
-                    searchInputPlaceholder: '對篩選後的結果進行關鍵字查詢...', searchBtn: '過濾結果',
-                    exportExcelBtn: '匯出 Excel', exportCsvBtn: '匯出 CSV', exportJsonBtn: '匯出 JSON', exportXmlBtn: '匯出 XML',
-                    loaderText: '資料處理中，請稍候...', allOption: '-- 全部 --', noData: '沒有符合條件的資料。',
-                    fileTypeError: '錯誤：請上傳支援的檔案格式！', fetchError: 'API 請求或解析失敗：\n',
-                    largeFileConfirm: (size) => `資料大小為 ${size} MB，載入與處理可能需要較長時間。\n\n確定要繼續嗎？`,
-                    fileParseError: (msg) => `資料處理失敗：\n${msg}`, fileReadError: '讀取檔案時發生錯誤！',
-                    buildError: (msg) => `生成報表時發生錯誤：\n${msg}`, fileLoaded: (name, count) => `來源 "${name}" 載入成功 (共 ${count} 筆資料)`
-                },
-                'en': {
-                    pageTitle: 'Data Analysis & Conversion Dashboard', toggleLangBtn: '中文',
-                    dropAreaPrompt: 'Drag & drop a JSON, XML, CSV, or Excel file here, or click to select',
-                    apiUrlPlaceholder: 'Enter API URL (returns JSON/XML/CSV)...',
-                    fetchApiBtn: 'Fetch API Data', generateBtn: 'Generate Dashboard',
-                    filterTitle: 'Multi-dimensional Filters', tableTitle: 'Data Details & Export',
-                    statsTitle: 'Descriptive Statistics', vizTitle: 'Data Visualization',
-                    statColName: 'Column Name', statType: 'Data Type', statValid: 'Valid Count', statMean: 'Mean', statMax: 'Max', statMin: 'Min', statVar: 'Variance',
-                    vizSelectCol: 'Select Column:', vizSelectType: 'Chart Type:',
-                    searchInputPlaceholder: 'Search keyword in filtered results...', searchBtn: 'Filter Results',
-                    exportExcelBtn: 'Export Excel', exportCsvBtn: 'Export CSV', exportJsonBtn: 'Export JSON', exportXmlBtn: 'Export XML',
-                    loaderText: 'Processing data, please wait...', allOption: '-- All --', noData: 'No data matches the criteria.',
-                    fileTypeError: 'Error: Unsupported file format!', fetchError: 'API request failed:\n',
-                    largeFileConfirm: (size) => `Data size is ${size} MB, which may take time to process.\n\nContinue?`,
-                    fileParseError: (msg) => `Processing failed:\n${msg}`, fileReadError: 'File read error!',
-                    buildError: (msg) => `Build error:\n${msg}`, fileLoaded: (name, count) => `Source "${name}" loaded (${count} records)`
-                }
-            };
-            let currentLang = 'zh';
+    <div id="pane-data" class="tab-pane">
+      <div class="card section">
+        <div class="section-head" style="margin-bottom:0;">
+          <div class="section-title" id="st-table">資料明細表</div>
+          <div class="export-group">
+            <button class="btn-export btn-xlsx" id="ex-xlsx" disabled>Excel</button>
+            <button class="btn-export btn-csv" id="ex-csv" disabled>CSV</button>
+            <button class="btn-export btn-json" id="ex-json" disabled>JSON</button>
+            <button class="btn-export btn-xml" id="ex-xml" disabled>XML</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto; margin-top: 24px; -webkit-overflow-scrolling: touch;" id="table-wrap"></div>
+      </div>
+    </div>
 
-            const langToggleBtn = document.getElementById('lang-toggle-btn');
-            const allLangElements = document.querySelectorAll('[data-lang-key]');
-            const dropArea = document.getElementById('drop-area');
-            const fileInput = document.getElementById('file-input');
-            const apiUrlInput = document.getElementById('api-url-input');
-            const fetchApiBtn = document.getElementById('fetch-api-btn');
-            const loader = document.getElementById('loader');
-            const postLoadControls = document.getElementById('post-load-controls');
-            const fileStatus = document.getElementById('file-status');
-            const generateBtn = document.getElementById('generate-btn');
-            const mainContent = document.getElementById('main-content');
-            const searchInput = document.getElementById('search-input');
-            const searchBtn = document.getElementById('search-btn');
-            const exportExcelBtn = document.getElementById('export-excel-btn');
-            const exportCsvBtn = document.getElementById('export-csv-btn');
-            const exportJsonBtn = document.getElementById('export-json-btn');
-            const exportXmlBtn = document.getElementById('export-xml-btn');
-            const filterContainer = document.getElementById('filter-container');
-            const tableContainer = document.getElementById('table-container');
-            
-            // 視覺化相關元素
-            const vizColumnSelect = document.getElementById('viz-column-select');
-            const vizTypeSelect = document.getElementById('viz-type-select');
-            let myChart = null; // 儲存 Chart 實例
+  </div>
+</div>
 
-            let originalData = [], currentViewData = [], headers = [], sortState = { column: null, direction: 'none' };
-            const LARGE_FILE_THRESHOLD = 2 * 1024 * 1024; // 2 MB
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const T={
+  zh:{title:'資料分析與轉換儀表板',langBtn:'English',ctApi:'API 來源',dropText:'拖曳或<em>點擊選擇</em>檔案 (JSON / XML / CSV / Excel)',fetchBtn:'載入資料',genBtn:'生成分析報表',mlTotal:'總筆數',mlCols:'總欄位數',mlFiltered:'篩選後筆數',mlNum:'數值型欄位',stFilter:'全域資料篩選與搜尋',stStats:'敘述統計 (Descriptive Statistics)',stViz:'資料視覺化',stTable:'資料明細表',shCol:'欄位名稱',shType:'類型',shN:'有效筆數',shMean:'平均值',shMax:'最大值',shMin:'最小值',shVar:'變異數/唯一值',vlCol:'分析欄位：',vlType:'圖表類型：',searchPh:'關鍵字搜尋所有欄位...',allOpt:'-- 全部 --',noData:'沒有符合條件的資料',loaderText:'處理中，請稍候...',numeric:'數值',categ:'類別',statusLoaded:(n,c)=>`「${n}」載入成功，共 ${c} 筆資料`,parseErr:'解析失敗：',fetchErr:'API 請求失敗：',tabOverview:'分析摘要與視覺化',tabData:'資料明細與匯出'},
+  en:{title:'Data Analysis Dashboard',langBtn:'中文',ctApi:'API Source',dropText:'Drag & drop or <em>click</em> file (JSON/XML/CSV/Excel)',fetchBtn:'Fetch',genBtn:'Generate Dashboard',mlTotal:'Total Rows',mlCols:'Total Cols',mlFiltered:'Filtered',mlNum:'Numeric Cols',stFilter:'Global Filters & Search',stStats:'Descriptive Statistics',stViz:'Visualization',stTable:'Data Table',shCol:'Column',shType:'Type',shN:'Valid Count',shMean:'Mean',shMax:'Max',shMin:'Min',shVar:'Variance/Unique',vlCol:'Column:',vlType:'Chart:',searchPh:'Search all columns...',allOpt:'-- All --',noData:'No matching data',loaderText:'Processing...',numeric:'Numeric',categ:'Category',statusLoaded:(n,c)=>`"${n}" loaded — ${c} records`,parseErr:'Parse failed: ',fetchErr:'Fetch failed: ',tabOverview:'Summary & Chart',tabData:'Data & Export'}
+};
+let lang='zh',origData=[],viewData=[],headers=[],sortCol=null,sortDir='asc',myChart=null;
 
-            // 語系切換
-            function setLanguage(lang) {
-                if (!translations[lang]) return;
-                currentLang = lang; const dict = translations[lang];
-                document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
-                document.title = dict.pageTitle;
-                allLangElements.forEach(el => {
-                    const key = el.getAttribute('data-lang-key');
-                    if (dict[key]) {
-                        if (el.tagName === 'INPUT' && el.placeholder !== undefined) el.placeholder = dict[key];
-                        else el.textContent = dict[key];
-                    }
-                });
-                langToggleBtn.textContent = dict.toggleLangBtn;
-                if (originalData.length > 0) { renderFilters(); updateView(); }
-            }
-            langToggleBtn.addEventListener('click', () => setLanguage(currentLang === 'zh' ? 'en' : 'zh'));
+const $=id=>document.getElementById(id);
+const loader=$('loader'),main=$('main'),statusBar=$('status-bar');
 
-            // 事件綁定
-            dropArea.addEventListener('click', () => fileInput.click());
-            fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
-            dropArea.addEventListener('drop', (e) => handleFile(e.dataTransfer.files[0]));
-            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e => dropArea.addEventListener(e, p => { p.preventDefault(); p.stopPropagation(); }));
-            ['dragenter', 'dragover'].forEach(e => dropArea.addEventListener(e, () => dropArea.classList.add('highlight')));
-            ['dragleave', 'drop'].forEach(e => dropArea.addEventListener(e, () => dropArea.classList.remove('highlight')));
-            
-            generateBtn.addEventListener('click', buildUI);
-            exportExcelBtn.addEventListener('click', exportToExcel); exportCsvBtn.addEventListener('click', exportToCsv);
-            exportJsonBtn.addEventListener('click', exportToJson); exportXmlBtn.addEventListener('click', exportToXml);
-            searchBtn.addEventListener('click', updateView);
-            searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); updateView(); } });
+function t(k){return T[lang][k]||k}
 
-            vizColumnSelect.addEventListener('change', renderChart);
-            vizTypeSelect.addEventListener('change', renderChart);
-            fetchApiBtn.addEventListener('click', fetchApiData);
+function setLang(l){
+  lang=l;
+  $('page-title').textContent=t('title');
+  $('lang-btn').textContent=t('langBtn');
+  $('ct-api').textContent=t('ctApi');
+  $('drop-text').innerHTML=t('dropText');
+  $('fetch-btn').textContent=t('fetchBtn');
+  $('gen-btn').textContent=t('genBtn');
+  $('ml-total').textContent=t('mlTotal');
+  $('ml-cols').textContent=t('mlCols');
+  $('ml-filtered').textContent=t('mlFiltered');
+  $('ml-num').textContent=t('mlNum');
+  $('st-filter').textContent=t('stFilter');
+  $('st-stats').textContent=t('stStats');
+  $('st-viz').textContent=t('stViz');
+  $('st-table').textContent=t('stTable');
+  $('sh-col').textContent=t('shCol');
+  $('sh-type').textContent=t('shType');
+  $('sh-n').textContent=t('shN');
+  $('sh-mean').textContent=t('shMean');
+  $('sh-max').textContent=t('shMax');
+  $('sh-min').textContent=t('shMin');
+  $('sh-var').textContent=t('shVar');
+  $('vl-col').textContent=t('vlCol');
+  $('vl-type').textContent=t('vlType');
+  $('search').placeholder=t('searchPh');
+  $('tab-overview').textContent=t('tabOverview');
+  $('tab-data').textContent=t('tabData');
+  if(origData.length>0){renderFilters();updateView();}
+}
+$('lang-btn').addEventListener('click',()=>setLang(lang==='zh'?'en':'zh'));
 
-            // API 獲取
-            async function fetchApiData() {
-                const url = apiUrlInput.value.trim();
-                if (!url) return;
-                showLoader(true);
-                try {
-                    const response = await fetch(url);
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    const textData = await response.text();
-                    let parsedData;
-                    try {
-                        parsedData = JSON.parse(textData);
-                        if (!Array.isArray(parsedData) && typeof parsedData === 'object') {
-                            const possibleArrayKey = Object.keys(parsedData).find(key => Array.isArray(parsedData[key]));
-                            if (possibleArrayKey) parsedData = parsedData[possibleArrayKey];
-                        }
-                    } catch (e1) {
-                        try { parsedData = parseXmlToObjects(textData); } 
-                        catch (e2) {
-                            try { parsedData = parseCsvToObjects(textData); } 
-                            catch (e3) { throw new Error("無效的資料格式"); }
-                        }
-                    }
-                    if (!Array.isArray(parsedData) || parsedData.length === 0) throw new Error('API 資料非陣列');
-                    const sourceName = new URL(url).hostname + new URL(url).pathname;
-                    prepareForGeneration(parsedData, sourceName);
-                } catch (error) { alert(translations[currentLang].fetchError + error.message); } 
-                finally { showLoader(false); }
-            }
+document.querySelectorAll('.tab-btn-nav').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    document.querySelectorAll('.tab-btn-nav').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    e.target.classList.add('active');
+    $(e.target.dataset.target).classList.add('active');
+    if (e.target.dataset.target === 'pane-overview' && myChart) myChart.resize();
+  });
+});
 
-            // 解析函式 (XML, CSV, Excel 保留原有邏輯縮寫)
-            function parseXmlToObjects(xmlStr) {
-                const doc = new DOMParser().parseFromString(xmlStr, "application/xml");
-                if (doc.querySelector("parsererror")) throw new Error("XML Error");
-                const root = doc.documentElement; let recordTag = root.children[0]?.tagName;
-                return Array.from(doc.getElementsByTagName(recordTag)).map(node => {
-                    let obj = {}; Array.from(node.children).forEach(c => obj[c.tagName] = c.textContent.trim()); return obj;
-                });
-            }
-            function parseCsvToObjects(csvStr) {
-                const lines = csvStr.trim().split(/\r\n|\n/); const headers = lines[0].split(',').map(s => s.replace(/(^"|"$)/g, ''));
-                return lines.slice(1).map(line => {
-                    let obj = {}; line.split(',').forEach((val, i) => obj[headers[i]] = val.replace(/(^"|"$)/g, '')); return obj;
-                });
-            }
-            function parseExcelToObjects(buffer) {
-                const wb = XLSX.read(new Uint8Array(buffer), { type: 'array' });
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
-                let headerIdx = rows.findIndex(r => r && r.length > 0 && r.every(c => c != null && c !== ''));
-                if(headerIdx === -1) throw new Error("無標題列");
-                let heads = rows[headerIdx];
-                return rows.slice(headerIdx+1).filter(r => r.length > 0).map(r => {
-                    let obj = {}; heads.forEach((h, i) => obj[h] = r[i]); return obj;
-                });
-            }
+function showLoader(v){v?loader.classList.remove('hidden'):loader.classList.add('hidden');$('loader-text').textContent=t('loaderText');}
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 
-            // 檔案讀取
-            function handleFile(file) {
-                if (!file) return;
-                const name = file.name.toLowerCase();
-                const isExcel = name.endsWith('.xls') || name.endsWith('.xlsx');
-                showLoader(true);
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    setTimeout(() => {
-                        try {
-                            let data;
-                            if (name.endsWith('.json')) data = JSON.parse(e.target.result);
-                            else if (name.endsWith('.xml')) data = parseXmlToObjects(e.target.result);
-                            else if (name.endsWith('.csv')) data = parseCsvToObjects(e.target.result);
-                            else if (isExcel) data = parseExcelToObjects(e.target.result);
-                            prepareForGeneration(data, file.name);
-                        } catch (err) { alert(translations[currentLang].fileParseError(err.message)); } 
-                        finally { showLoader(false); }
-                    }, 10);
-                };
-                reader.onerror = () => { showLoader(false); alert("讀取失敗"); };
-                isExcel ? reader.readAsArrayBuffer(file) : reader.readAsText(file, 'UTF-8');
-            }
+function parseXml(str){
+  const doc=new DOMParser().parseFromString(str,'application/xml');
+  if(doc.querySelector('parsererror'))throw new Error('XML parse error');
+  const root=doc.documentElement,tag=root.children[0]?.tagName;
+  return Array.from(doc.getElementsByTagName(tag)).map(n=>{let o={};Array.from(n.children).forEach(c=>o[c.tagName]=c.textContent.trim());return o;});
+}
+function parseCsv(str){
+  const lines=str.trim().split(/\r?\n/),hs=lines[0].split(',').map(s=>s.replace(/(^"|"$)/g,''));
+  return lines.slice(1).map(l=>{let o={};l.split(',').forEach((v,i)=>o[hs[i]]=v.replace(/(^"|"$)/g,''));return o;});
+}
+function parseXlsx(buf){
+  const wb=XLSX.read(new Uint8Array(buf),{type:'array'});
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
+  let hi=rows.findIndex(r=>r&&r.length>0&&r.every(c=>c!=null&&c!==''));
+  if(hi<0)throw new Error('No header');
+  let hs=rows[hi];
+  return rows.slice(hi+1).filter(r=>r.length>0).map(r=>{let o={};hs.forEach((h,i)=>o[h]=r[i]);return o;});
+}
 
-            function prepareForGeneration(data, fileName) {
-                originalData = data;
-                mainContent.classList.add('hidden'); postLoadControls.classList.remove('hidden');
-                fileStatus.textContent = translations[currentLang].fileLoaded(fileName, originalData.length);
-            }
+function handleFile(file){
+  if(!file)return;
+  const name=file.name.toLowerCase(),isXls=name.endsWith('.xls')||name.endsWith('.xlsx');
+  showLoader(true);
+  const rd=new FileReader();
+  rd.onload=e=>{setTimeout(()=>{
+    try{
+      let data;
+      if(name.endsWith('.json'))data=JSON.parse(e.target.result);
+      else if(name.endsWith('.xml'))data=parseXml(e.target.result);
+      else if(name.endsWith('.csv'))data=parseCsv(e.target.result);
+      else if(isXls)data=parseXlsx(e.target.result);
+      if(!Array.isArray(data)&&typeof data==='object'){const k=Object.keys(data).find(k=>Array.isArray(data[k]));if(k)data=data[k];}
+      prepareGen(data,file.name);
+    }catch(err){alert(t('parseErr')+err.message);}
+    finally{showLoader(false);}
+  },10);};
+  rd.onerror=()=>{showLoader(false);alert('Read error');};
+  isXls?rd.readAsArrayBuffer(file):rd.readAsText(file,'UTF-8');
+}
 
-            function buildUI() {
-                showLoader(true);
-                setTimeout(() => {
-                    headers = Object.keys(originalData[0] || {});
-                    sortState = { column: null, direction: 'none' };
-                    searchInput.value = '';
-                    
-                    // 初始化圖表選單
-                    vizColumnSelect.innerHTML = headers.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
-                    
-                    renderFilters(); 
-                    updateView();
-                    
-                    mainContent.classList.remove('hidden');
-                    postLoadControls.classList.add('hidden');
-                    showLoader(false);
-                }, 10);
-            }
+const dz=$('dropzone'),fi=$('file-input');
+dz.addEventListener('click',()=>fi.click());
+fi.addEventListener('change',e=>handleFile(e.target.files[0]));
+['dragenter','dragover','dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();}));
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,()=>dz.classList.add('hl')));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,()=>dz.classList.remove('hl')));
+dz.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
 
-            // 【Cascading Dropdown 聯動篩選】
-            function renderFilters() {
-                filterContainer.innerHTML = '';
-                const allOptionText = translations[currentLang].allOption;
-                headers.forEach(header => {
-                    const control = document.createElement('div');
-                    control.className = 'filter-control';
-                    control.innerHTML = `<label title="${header}">${header}</label>
-                        <select data-column="${header}"><option value="">${allOptionText}</option></select>`;
-                    control.querySelector('select').addEventListener('change', updateView);
-                    filterContainer.appendChild(control);
-                });
-            }
+$('fetch-btn').addEventListener('click',async()=>{
+  const url=$('api-url').value.trim();if(!url)return;
+  showLoader(true);
+  try{
+    const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);
+    const txt=await res.text();
+    let data;
+    try{data=JSON.parse(txt);}catch{try{data=parseXml(txt);}catch{data=parseCsv(txt);}}
+    if(!Array.isArray(data)&&typeof data==='object'){const k=Object.keys(data).find(k=>Array.isArray(data[k]));if(k)data=data[k];}
+    if(!Array.isArray(data)||!data.length)throw new Error('Not an array');
+    prepareGen(data,new URL(url).hostname);
+  }catch(e){alert(t('fetchErr')+e.message);}
+  finally{showLoader(false);}
+});
 
-            function updateFilterOptions() {
-                const allOptionText = translations[currentLang].allOption;
-                filterContainer.querySelectorAll('select').forEach(select => {
-                    const currentColumn = select.dataset.column;
-                    const currentValue = select.value;
-                    let availableData = [...originalData];
-                    
-                    filterContainer.querySelectorAll('select').forEach(otherSelect => {
-                        if (otherSelect !== select && otherSelect.value !== "") {
-                            availableData = availableData.filter(row => String(row[otherSelect.dataset.column]) === otherSelect.value);
-                        }
-                    });
+function prepareGen(data,name){
+  origData=data;main.classList.add('hidden');
+  statusBar.classList.remove('hidden');
+  $('status-text').innerHTML=`${T[lang].statusLoaded(name,data.length)}`;
+}
+$('gen-btn').addEventListener('click',()=>{
+  showLoader(true);
+  setTimeout(()=>{
+    headers=Object.keys(origData[0]||{});
+    sortCol=null;sortDir='asc';
+    $('search').value='';
+    $('viz-col').innerHTML=headers.map(h=>`<option value="${escHtml(h)}">${escHtml(h)}</option>`).join('');
+    renderFilters();updateView();
+    main.classList.remove('hidden');statusBar.classList.add('hidden');showLoader(false);
+    main.scrollIntoView({behavior:'smooth'});
+  },10);
+});
 
-                    const uniqueValues = [...new Set(availableData.map(item => item[currentColumn]))]
-                        .filter(v => v != null && String(v).trim() !== '')
-                        .sort((a, b) => String(a).localeCompare(String(b), 'zh-Hant'));
+function renderFilters(){
+  const g=$('filter-grid');g.innerHTML='';
+  headers.slice(0, 15).forEach(h=>{
+    const d=document.createElement('div');d.className='filter-group';
+    d.innerHTML=`<label title="${escHtml(h)}">${escHtml(h)}</label><select data-col="${escHtml(h)}"><option value="">${t('allOpt')}</option></select>`;
+    d.querySelector('select').addEventListener('change',updateView);
+    g.appendChild(d);
+  });
+}
 
-                    select.innerHTML = `<option value="">${allOptionText}</option>` +
-                        uniqueValues.map(v => `<option value="${escapeHtml(String(v))}" ${String(v) === currentValue ? 'selected' : ''}>${escapeHtml(String(v))}</option>`).join('');
-                });
-            }
+function updateFilterOptions(){
+  document.querySelectorAll('#filter-grid select').forEach(sel=>{
+    const col=sel.dataset.col,cur=sel.value;
+    let avail=[...origData];
+    document.querySelectorAll('#filter-grid select').forEach(o=>{if(o!==sel&&o.value)avail=avail.filter(r=>String(r[o.dataset.col])===o.value);});
+    const uniq=[...new Set(avail.map(r=>r[col]))].filter(v=>v!=null&&String(v).trim()!=='').sort((a,b)=>String(a).localeCompare(String(b),'zh-Hant'));
+    sel.innerHTML=`<option value="">${t('allOpt')}</option>`+uniq.map(v=>`<option value="${escHtml(String(v))}"${String(v)===cur?' selected':''}>${escHtml(String(v))}</option>`).join('');
+  });
+}
 
-            // 主視圖更新
-            function updateView() {
-                let filteredData = [...originalData];
-                filterContainer.querySelectorAll('select').forEach(sel => {
-                    if (sel.value !== "") filteredData = filteredData.filter(row => String(row[sel.dataset.column]) === sel.value);
-                });
-                const term = searchInput.value.toLowerCase().trim();
-                if (term) filteredData = filteredData.filter(row => Object.values(row).some(v => String(v).toLowerCase().includes(term)));
-                
-                currentViewData = filteredData;
-                applySort();
-                
-                updateFilterOptions(); // 更新聯動選單
-                renderStats();         // 更新統計表
-                renderChart();         // 更新圖表
-                renderTable();         // 更新明細表
-            }
+function updateView(){
+  let d=[...origData];
+  document.querySelectorAll('#filter-grid select').forEach(sel=>{if(sel.value)d=d.filter(r=>String(r[sel.dataset.col])===sel.value);});
+  const term=$('search').value.toLowerCase().trim();
+  if(term)d=d.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(term)));
+  viewData=d;
+  if(sortCol)viewData.sort((a,b)=>{let va=a[sortCol],vb=b[sortCol];if(va==null)return 1;if(vb==null)return-1;let c=typeof va==='number'&&typeof vb==='number'?va-vb:String(va).localeCompare(String(vb));return sortDir==='asc'?c:-c;});
+  updateFilterOptions();
+  renderMetrics();
+  renderStats();
+  renderChart();
+  renderTable();
+}
 
-            // 【新增功能 1：敘述統計運算】
-            function renderStats() {
-                const tbody = document.getElementById('stats-tbody');
-                if (currentViewData.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">無資料</td></tr>'; return; }
-                
-                let html = '';
-                headers.forEach(header => {
-                    // 過濾出有效值 (非 null, 非 undefined, 非空字串)
-                    const validValues = currentViewData.map(row => row[header]).filter(v => v !== null && v !== undefined && String(v).trim() !== '');
-                    const validCount = validValues.length;
-                    if(validCount === 0) {
-                        html += `<tr><td>${header}</td><td>-</td><td>0</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`; return;
-                    }
+function renderMetrics(){
+  $('mv-total').textContent=origData.length.toLocaleString();
+  $('mv-cols').textContent=headers.length;
+  $('mv-filtered').textContent=viewData.length.toLocaleString();
+  const numCols=headers.filter(h=>{const vals=origData.map(r=>r[h]).filter(v=>v!=null&&v!=='');return vals.length>0&&vals.every(v=>!isNaN(Number(v)));}).length;
+  $('mv-num').textContent=numCols;
+}
 
-                    // 判斷是否為「全數值」欄位
-                    const numValues = validValues.map(v => Number(v)).filter(v => !isNaN(v));
-                    const isNumeric = (numValues.length === validCount);
+function renderStats(){
+  const tb=$('stats-body');
+  if(!viewData.length){tb.innerHTML=`<tr><td colspan="7" class="empty">${t('noData')}</td></tr>`;return;}
+  tb.innerHTML=headers.map(h=>{
+    const vals=viewData.map(r=>r[h]).filter(v=>v!=null&&v!==undefined&&String(v).trim()!=='');
+    const n=vals.length;
+    if(!n)return`<tr><td>${escHtml(h)}</td><td>-</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr>`;
+    const nums=vals.map(v=>Number(v)).filter(v=>!isNaN(v));
+    const isNum=nums.length===n;
+    if(isNum){
+      const mean=nums.reduce((a,b)=>a+b,0)/n;
+      const max=Math.max(...nums),min=Math.min(...nums);
+      const vari=nums.reduce((a,b)=>a+Math.pow(b-mean,2),0)/n;
+      return`<tr><td style="font-weight:600">${escHtml(h)}</td><td><span class="pill-num">${t('numeric')}</span></td><td class="num">${n.toLocaleString()}</td><td class="num">${mean.toFixed(2)}</td><td class="num">${max}</td><td class="num">${min}</td><td class="num">${vari.toFixed(2)}</td></tr>`;
+    }else{
+      const uniq=new Set(vals).size;
+      return`<tr><td style="font-weight:600">${escHtml(h)}</td><td><span class="pill-cat">${t('categ')}</span></td><td class="num">${n.toLocaleString()}</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num" style="color:var(--color-text-secondary)">${uniq.toLocaleString()}</td></tr>`;
+    }
+  }).join('');
+}
 
-                    if (isNumeric) {
-                        const sum = numValues.reduce((a, b) => a + b, 0);
-                        const mean = sum / validCount;
-                        const max = Math.max(...numValues);
-                        const min = Math.min(...numValues);
-                        // 計算母體變異數 (Variance)
-                        const variance = numValues.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / validCount;
+function renderChart(){
+  const ctx=$('chart').getContext('2d');
+  const col=$('viz-col').value,type=$('viz-type').value;
+  if(!col||!viewData.length){if(myChart)myChart.destroy();return;}
+  const counts={};
+  viewData.forEach(r=>{let v=r[col];if(v==null||String(v).trim()==='')v='(空值)';counts[v]=(counts[v]||0)+1;});
+  const keys=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,20);
+  const vals=keys.map(k=>counts[k]);
+  if(myChart)myChart.destroy();
+  const colors=keys.map((_,i)=>`hsl(${Math.round(i*360/keys.length)}, 70%, 60%)`);
+  
+  // 圖表設定字體放大
+  Chart.defaults.font.size = 14;
+  Chart.defaults.color = '#495057';
 
-                        html += `<tr>
-                            <td>${header}</td>
-                            <td class="type-num">數值 (Numeric)</td>
-                            <td class="num-cell">${validCount}</td>
-                            <td class="num-cell">${mean.toFixed(2)}</td>
-                            <td class="num-cell">${max}</td>
-                            <td class="num-cell">${min}</td>
-                            <td class="num-cell">${variance.toFixed(2)}</td>
-                        </tr>`;
-                    } else {
-                        // 類別字串：計算相異值(Unique values)
-                        const uniqueCount = new Set(validValues).size;
-                        html += `<tr>
-                            <td>${header}</td>
-                            <td class="type-str">類別 (Categorical)</td>
-                            <td class="num-cell">${validCount}</td>
-                            <td class="num-cell">-</td>
-                            <td class="num-cell">-</td>
-                            <td class="num-cell">-</td>
-                            <td class="num-cell" style="color:#7f8c8d; font-size:0.9em;">(相異值: ${uniqueCount} 個)</td>
-                        </tr>`;
-                    }
-                });
-                tbody.innerHTML = html;
-            }
+  myChart=new Chart(ctx,{
+    type,
+    data:{
+      labels:keys,
+      datasets:[{
+        label:col,
+        data:vals,
+        backgroundColor:type==='line'?'rgba(52,152,219,0.15)':colors,
+        borderColor:type==='line'?'#3498db':type==='bar'?colors:'#fff',
+        borderWidth:type==='bar'?0:2,
+        fill:type==='line',
+        tension:0.4,
+        pointRadius:type==='line'?5:0,
+        pointHoverRadius: 8
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{
+          display:type==='pie',
+          labels: { font: { size: 15 } }
+        },
+        tooltip:{
+          titleFont: { size: 16 },
+          bodyFont: { size: 15 },
+          padding: 12,
+          callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw.toLocaleString()}`}
+        }
+      },
+      scales:type==='pie'?{}:{
+        x:{
+          grid:{display:false},
+          ticks:{maxRotation:45, font:{size:14}}
+        },
+        y:{
+          beginAtZero:true,
+          grid:{color:'rgba(0,0,0,0.06)'},
+          ticks:{stepSize:1, font:{size:14}}
+        }
+      }
+    }
+  });
+}
 
-            // 【新增功能 2：圖表視覺化】
-            function renderChart() {
-                const ctx = document.getElementById('data-chart').getContext('2d');
-                const column = vizColumnSelect.value;
-                const chartType = vizTypeSelect.value;
-                
-                if (!column || currentViewData.length === 0) {
-                    if(myChart) myChart.destroy();
-                    return;
-                }
+function renderTable(){
+  const tw=$('table-wrap');
+  const dis=!viewData.length;
+  ['ex-xlsx','ex-csv','ex-json','ex-xml'].forEach(id=>$(id).disabled=dis);
+  if(dis){tw.innerHTML=`<div class="empty">${t('noData')}</div>`;return;}
+  const tbl=document.createElement('table');tbl.className='data-table';
+  const thead=tbl.createTHead().insertRow();
+  headers.forEach(h=>{
+    const th=document.createElement('th');th.textContent=h;
+    if(sortCol===h)th.classList.add('sort-'+sortDir);
+    th.addEventListener('click',()=>{sortDir=sortCol===h&&sortDir==='asc'?'desc':'asc';sortCol=h;updateView();});
+    thead.appendChild(th);
+  });
+  const tb=tbl.createTBody();
+  
+  const renderLimit = viewData.slice(0, 200);
+  renderLimit.forEach(r=>{const tr=tb.insertRow();headers.forEach(h=>tr.insertCell().textContent=r[h]??'');});
+  
+  tw.innerHTML='';tw.appendChild(tbl);
+  if(viewData.length > 200) {
+    const hint = document.createElement('div');
+    hint.style.cssText = "text-align:center; padding: 20px; font-size: 15px; color: #6c757d; font-weight: 500;";
+    hint.textContent = `⚡ 畫面預覽最多顯示前 200 筆，完整 ${viewData.length.toLocaleString()} 筆資料請點擊上方按鈕匯出。`;
+    tw.appendChild(hint);
+  }
+}
 
-                // 計算該欄位的次數分配 (Frequency Distribution)
-                const counts = {};
-                currentViewData.forEach(row => {
-                    let val = row[column];
-                    if(val === null || val === undefined || String(val).trim() === '') val = '(空白/Null)';
-                    counts[val] = (counts[val] || 0) + 1;
-                });
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter')updateView();});
+$('search').addEventListener('input',()=>{if(!$('search').value)updateView();});
+$('viz-col').addEventListener('change',renderChart);
+$('viz-type').addEventListener('change',renderChart);
 
-                // 排序並取前 20 筆最高頻率的資料 (避免圖表崩潰)
-                const sortedKeys = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 20);
-                const dataValues = sortedKeys.map(k => counts[k]);
+$('ex-xlsx').addEventListener('click',()=>{const ws=XLSX.utils.json_to_sheet(viewData),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Data');XLSX.writeFile(wb,'data.xlsx');});
+$('ex-csv').addEventListener('click',()=>{const csv=[headers.join(',')].concat(viewData.map(r=>headers.map(h=>`"${String(r[h]||'').replace(/"/g,'""')}"`).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='data.csv';a.click();});
+$('ex-json').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(viewData,null,2)],{type:'application/json'}));a.download='data.json';a.click();});
+$('ex-xml').addEventListener('click',()=>{let xml='<?xml version="1.0" encoding="UTF-8"?>\n<data>\n'+viewData.map(r=>'  <record>\n'+headers.map(h=>`    <${h.replace(/\W/g,'_')}>${escHtml(r[h]||'')}</${h.replace(/\W/g,'_')}>`).join('\n')+'\n  </record>').join('\n')+'\n</data>';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/xml'}));a.download='data.xml';a.click();});
 
-                // 若圖表已存在，先銷毀
-                if (myChart) myChart.destroy();
-
-                // 產生多樣色彩
-                const bgColors = sortedKeys.map((_, i) => `hsl(${(i * 360 / sortedKeys.length)}, 70%, 60%)`);
-
-                myChart = new Chart(ctx, {
-                    type: chartType,
-                    data: {
-                        labels: sortedKeys,
-                        datasets: [{
-                            label: `[ ${column} ] 次數分配 (前 20 高頻)`,
-                            data: dataValues,
-                            backgroundColor: chartType === 'line' ? 'rgba(52, 152, 219, 0.2)' : bgColors,
-                            borderColor: chartType === 'line' ? '#2980b9' : '#fff',
-                            borderWidth: 1,
-                            fill: chartType === 'line'
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: chartType === 'pie' } // 長條/折線圖不需圖例
-                        },
-                        scales: chartType === 'pie' ? {} : {
-                            y: { beginAtZero: true, ticks: { stepSize: 1 } }
-                        }
-                    }
-                });
-            }
-
-            // 表格渲染與排序 (保留原有)
-            function renderTable() {
-                tableContainer.innerHTML = '';
-                const isDisabled = currentViewData.length === 0;
-                exportExcelBtn.disabled = isDisabled; exportCsvBtn.disabled = isDisabled; 
-                exportJsonBtn.disabled = isDisabled; exportXmlBtn.disabled = isDisabled;
-                if (isDisabled) { tableContainer.innerHTML = `<p style="text-align:center;">無資料</p>`; return; }
-                
-                const table = document.createElement('table'); table.createTHead().insertRow(); table.createTBody();
-                const headerRow = table.tHead.rows[0];
-                headers.forEach(h => {
-                    const th = document.createElement('th'); th.className = 'sortable'; th.textContent = h;
-                    if (sortState.column === h) th.classList.add(`sort-${sortState.direction}`);
-                    th.addEventListener('click', () => {
-                        sortState = { column: h, direction: sortState.column === h && sortState.direction === 'asc' ? 'desc' : 'asc' };
-                        updateView();
-                    }); 
-                    headerRow.appendChild(th);
-                });
-                currentViewData.forEach(row => {
-                    const tr = table.tBodies[0].insertRow();
-                    headers.forEach(h => tr.insertCell().textContent = row[h] ?? "");
-                });
-                tableContainer.appendChild(table);
-            }
-
-            function applySort() {
-                const { column, direction } = sortState; if (!column) return;
-                currentViewData.sort((a, b) => {
-                    let vA = a[column], vB = b[column];
-                    if (vA == null) return 1; if (vB == null) return -1;
-                    let comp = typeof vA === 'number' && typeof vB === 'number' ? vA - vB : String(vA).localeCompare(String(vB));
-                    return direction === 'asc' ? comp : -comp;
-                });
-            }
-
-            function showLoader(show) { show ? loader.classList.remove('hidden') : loader.classList.add('hidden'); }
-            function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-
-            // 匯出功能保留 (因篇幅縮短寫法)
-            function exportToExcel() {
-                const ws = XLSX.utils.json_to_sheet(currentViewData); const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, ws, "Data"); XLSX.writeFile(wb, "data.xlsx");
-            }
-            function exportToCsv() {
-                const csv = [headers.join(',')].concat(currentViewData.map(r => headers.map(h => `"${String(r[h]||'').replace(/"/g, '""')}"`).join(','))).join('\n');
-                const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'})); a.download="data.csv"; a.click();
-            }
-            function exportToJson() {
-                const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(currentViewData,null,2)], {type:'application/json'})); a.download="data.json"; a.click();
-            }
-            function exportToXml() {
-                let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<data>\n' + currentViewData.map(r => '  <record>\n' + headers.map(h => `    <${h.replace(/\W/g,'_')}>${escapeHtml(r[h]||'')}</${h.replace(/\W/g,'_')}>`).join('\n') + '\n  </record>').join('\n') + '\n</data>';
-                const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([xml], {type:'application/xml'})); a.download="data.xml"; a.click();
-            }
-            setLanguage(currentLang);
-        });
-    </script>
+setLang('zh');
+</script>
 </body>
 </html>
