@@ -449,13 +449,14 @@
             function renderFilters() {
                 filterContainer.innerHTML = '';
                 const allOptionText = translations[currentLang].allOption;
+                
                 headers.forEach(header => {
-                    const uniqueValues = [...new Set(originalData.map(item => item[header]))].filter(v => v != null).sort((a, b) => String(a).localeCompare(String(b), 'zh-Hant'));
                     const control = document.createElement('div');
                     control.className = 'filter-control';
+                    // 建立選單外觀與預設的「-- 全部 --」選項
                     control.innerHTML = `<label for="filter-${header}" title="${header}">${header}</label>
-                        <select id="filter-${header}" data-column="${header}"><option value="">${allOptionText}</option>
-                        ${uniqueValues.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('')}</select>`;
+                        <select id="filter-${header}" data-column="${header}"><option value="">${allOptionText}</option></select>`;
+                        
                     control.querySelector('select').addEventListener('change', updateView);
                     filterContainer.appendChild(control);
                 });
@@ -485,19 +486,63 @@
 
             function showLoader(show) { show ? loader.classList.remove('hidden') : loader.classList.add('hidden'); }
             function escapeHtml(unsafe) { if (typeof unsafe !== 'string') return unsafe; return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+
+            function updateFilterOptions() {
+                const allOptionText = translations[currentLang].allOption;
             
-            function updateView() {
-                let filteredData = [...originalData];
                 filterContainer.querySelectorAll('select').forEach(select => {
-                    if (select.value !== "") {
-                        const column = select.dataset.column; const value = select.value;
-                        filteredData = filteredData.filter(row => String(row[column]) === value);
-                    }
+                    const currentColumn = select.dataset.column;
+                    const currentValue = select.value;
+            
+                    // 計算「如果不要管當前這個選單」，資料過濾後長怎樣？
+                    let availableData = [...originalData];
+                    filterContainer.querySelectorAll('select').forEach(otherSelect => {
+                        // 只套用「其他」有值的篩選器
+                        if (otherSelect !== select && otherSelect.value !== "") {
+                            const otherColumn = otherSelect.dataset.column;
+                            availableData = availableData.filter(row => String(row[otherColumn]) === otherSelect.value);
+                        }
+                    });
+            
+                    // 從過濾後的資料中，抽出這個欄位所有不重複的值
+                    const uniqueValues = [...new Set(availableData.map(item => item[currentColumn]))]
+                        .filter(v => v != null && String(v).trim() !== '')
+                        .sort((a, b) => String(a).localeCompare(String(b), 'zh-Hant'));
+            
+                    // 重新組裝 <option>，如果原本有選值就保留 selected 狀態
+                    select.innerHTML = `<option value="">${allOptionText}</option>` +
+                        uniqueValues.map(value => {
+                            const escaped = escapeHtml(String(value));
+                            const isSelected = (String(value) === currentValue) ? 'selected' : '';
+                            return `<option value="${escaped}" ${isSelected}>${escaped}</option>`;
+                        }).join('');
                 });
-                const searchTerm = searchInput.value.toLowerCase().trim();
-                if (searchTerm) { filteredData = filteredData.filter(row => Object.values(row).some(val => String(val).toLowerCase().includes(searchTerm))); }
-                currentViewData = filteredData; applySort(); renderTable();
             }
+            function updateView() {
+    let filteredData = [...originalData];
+    
+    // 取得目前所有的下拉選單條件
+    filterContainer.querySelectorAll('select').forEach(select => {
+        if (select.value !== "") {
+            const column = select.dataset.column;
+            const value = select.value;
+            filteredData = filteredData.filter(row => String(row[column]) === value);
+        }
+    });
+    
+    // 處理關鍵字搜尋
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    if (searchTerm) {
+        filteredData = filteredData.filter(row => Object.values(row).some(val => String(val).toLowerCase().includes(searchTerm)));
+    }
+    
+    currentViewData = filteredData;
+    applySort();
+    renderTable();
+    
+    // 【新增這行】更新完表格後，重新計算每個下拉選單該顯示的連動選項
+    updateFilterOptions();
+}
 
             function handleSort(column) {
                 const currentDirection = sortState.column === column ? sortState.direction : 'none';
