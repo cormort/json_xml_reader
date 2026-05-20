@@ -15,6 +15,9 @@
   --color-text-primary: #212529;
   --color-text-secondary: #495057;
   --color-text-info: #1976d2;
+  --color-accent: #3498db;
+  --color-accent-hover: #2980b9;
+  --color-accent-shadow: rgba(52,152,219,0.15);
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --border-radius-md: 8px;
@@ -40,16 +43,16 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 .api-row{display:flex;gap:12px;align-items:center}
 @media(max-width:480px){ .api-row{flex-direction: column; align-items: stretch;} }
 .api-row input{flex:1;font-size:16px;padding:12px 16px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary); transition: border-color 0.2s;}
-.api-row input:focus{outline:none;border-color:#3498db;box-shadow:0 0 0 3px rgba(52,152,219,0.15)}
-.btn-primary{font-size:16px;padding:12px 24px;border:none;border-radius:var(--border-radius-md);background:#3498db;color:#fff;cursor:pointer;white-space:nowrap;font-weight:500; transition: background 0.2s;}
-.btn-primary:hover{background:#2980b9}
+.api-row input:focus{outline:none;border-color:var(--color-accent);box-shadow:0 0 0 3px rgba(52,152,219,0.15)}
+.btn-primary{font-size:16px;padding:12px 24px;border:none;border-radius:var(--border-radius-md);background:var(--color-accent);color:#fff;cursor:pointer;white-space:nowrap;font-weight:500; transition: background 0.2s;}
+.btn-primary:hover{background:var(--color-accent-hover)}
 
 .dropzone{border:2px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:3rem 2rem;text-align:center;cursor:pointer;background:var(--color-background-primary);transition:all 0.2s; display:flex; flex-direction: column; align-items: center; justify-content: center;}
-.dropzone:hover,.dropzone.hl{border-color:#3498db;background:var(--color-background-info)}
+.dropzone:hover,.dropzone.hl{border-color:var(--color-accent);background:var(--color-background-info)}
 .dropzone-icon{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center}
 .dropzone-icon svg {width: 28px; height: 28px; stroke: #6c757d;}
 .dropzone p{font-size:16px;color:var(--color-text-secondary)}
-.dropzone em{font-style:normal;color:#3498db; font-weight: 500;}
+.dropzone em{font-style:normal;color:var(--color-accent); font-weight: 500;}
 
 .status-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--color-background-secondary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:20px; flex-wrap: wrap; gap: 12px;}
 .status-bar .info{font-size:16px;font-weight: 500;color:var(--color-text-primary)}
@@ -61,7 +64,7 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 .metric{background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:20px;text-align:center; box-shadow: 0 2px 8px rgba(0,0,0,0.02);}
 .metric-label{font-size:15px;color:var(--color-text-secondary);margin-bottom:8px; font-weight: 500;}
 .metric-value{font-size:32px;font-weight:700;color:var(--color-text-primary)}
-.metric-value.blue{color:#3498db}
+.metric-value.blue{color:var(--color-accent)}
 
 .section{margin-bottom:20px}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px; flex-wrap: wrap; gap: 12px;}
@@ -70,20 +73,20 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 .filter-search-row { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
 .search-wrap{flex:1; min-width:280px; position:relative}
 .search-wrap input{width:100%;font-size:16px;padding:12px 16px 12px 42px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary); transition: all 0.2s;}
-.search-wrap input:focus{background: var(--color-background-primary); outline:none;border-color:#3498db;box-shadow:0 0 0 3px rgba(52,152,219,0.15)}
+.search-wrap input:focus{background: var(--color-background-primary); outline:none;border-color:var(--color-accent);box-shadow:0 0 0 3px rgba(52,152,219,0.15)}
 .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:0.5;font-size:20px}
 .filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px; width: 100%;}
 .filter-group label{display:block;font-size:14px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .filter-group select{width:100%;font-size:15px;padding:10px 12px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary); cursor: pointer; transition: all 0.2s;}
-.filter-group select:focus{background: var(--color-background-primary); outline:none;border-color:#3498db;}
+.filter-group select:focus{background: var(--color-background-primary); outline:none;border-color:var(--color-accent);}
 
 .tabs-nav { display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 2px solid var(--color-border-tertiary); padding-bottom: 0px; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch;}
 .tabs-nav::-webkit-scrollbar { display: none; }
 .tabs-nav { -ms-overflow-style: none; scrollbar-width: none; }
 .tab-btn-nav { background: transparent; border: none; font-size: 18px; font-weight: 600; color: var(--color-text-secondary); padding: 12px 24px; cursor: pointer; position: relative; transition: all 0.2s; border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;}
 .tab-btn-nav:hover { background: var(--color-background-tertiary); color: var(--color-text-primary);}
-.tab-btn-nav.active { color: #3498db; }
-.tab-btn-nav.active::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 3px; background: #3498db; border-radius: 3px 3px 0 0;}
+.tab-btn-nav.active { color: var(--color-accent); }
+.tab-btn-nav.active::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 3px; background: var(--color-accent); border-radius: 3px 3px 0 0;}
 .tab-pane { display: none; animation: fadeIn 0.4s ease; }
 .tab-pane.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -96,7 +99,7 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 /* --- 敘述統計卡片網格樣式 (重點修復區) --- */
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; width: 100%; }
 .stat-card { background: var(--color-background-secondary); border: 1px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 16px; transition: all 0.2s; display: flex; flex-direction: column;}
-.stat-card:hover { background: var(--color-background-primary); border-color: #3498db; box-shadow: 0 4px 12px rgba(52,152,219,0.1); transform: translateY(-2px); }
+.stat-card:hover { background: var(--color-background-primary); border-color: var(--color-accent); box-shadow: 0 4px 12px rgba(52,152,219,0.1); transform: translateY(-2px); }
 .stat-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px dashed var(--color-border-secondary); }
 .stat-card-header h4 { font-size: 16px; font-weight: 600; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
 
@@ -110,7 +113,7 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 /* ------------------------------------------ */
 
 .pill-num{display:inline-block;font-size:13px;padding:4px 12px;border-radius:20px;background:#e67e2215;color:#d35400;font-weight:600; white-space: nowrap;}
-.pill-cat{display:inline-block;font-size:13px;padding:4px 12px;border-radius:20px;background:#3498db15;color:#2980b9;font-weight:600; white-space: nowrap;}
+.pill-cat{display:inline-block;font-size:13px;padding:4px 12px;border-radius:20px;background:rgba(52,152,219,0.08);color:var(--color-accent-hover);font-weight:600; white-space: nowrap;}
 .pill-empty{display:inline-block;font-size:13px;padding:4px 12px;border-radius:20px;background:var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:600; white-space: nowrap;}
 
 .table-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between; flex-wrap:wrap;margin-bottom:16px}
@@ -128,11 +131,11 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 .data-table th:hover {background: var(--color-border-tertiary);}
 .data-table td {padding:14px 16px;border-bottom:1px solid var(--color-border-tertiary);color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .data-table tr:hover td {background:var(--color-background-secondary)}
-.sort-asc::after{content:" ↑";color:#3498db;font-weight:bold;}
-.sort-desc::after{content:" ↓";color:#3498db;font-weight:bold;}
+.sort-asc::after{content:" ↑";color:var(--color-accent);font-weight:bold;}
+.sort-desc::after{content:" ↓";color:var(--color-accent);font-weight:bold;}
 
 .loader-overlay{position:fixed;inset:0;background:rgba(255,255,255,0.9);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
-.spinner{width:48px;height:48px;border:4px solid var(--color-border-secondary);border-top-color:#3498db;border-radius:50%;animation:spin 0.8s linear infinite}
+.spinner{width:48px;height:48px;border:4px solid var(--color-border-secondary);border-top-color:var(--color-accent);border-radius:50%;animation:spin 0.8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .loader-text{font-size:18px;font-weight:500;color:var(--color-text-secondary)}
 
@@ -249,10 +252,13 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 const T={
-  zh:{title:'資料分析與轉換儀表板',langBtn:'English',ctApi:'API 來源',dropText:'拖曳或<em>點擊選擇</em>檔案 (JSON / XML / CSV / Excel)',fetchBtn:'載入資料',genBtn:'生成分析報表',mlTotal:'總筆數',mlCols:'總欄位數',mlFiltered:'篩選後筆數',mlNum:'數值型欄位',stFilter:'全域資料篩選與搜尋',stStats:'敘述統計 (Descriptive Statistics)',stViz:'資料視覺化',stTable:'資料明細表',shN:'有效筆數',shMean:'平均值',shMax:'最大值',shMin:'最小值',shVar:'變異數',shUnique:'唯一值',emptyCol:'空欄位',vlCol:'分析欄位：',vlType:'圖表類型：',searchPh:'關鍵字搜尋所有欄位...',allOpt:'-- 全部 --',noData:'沒有符合條件的資料',loaderText:'處理中，請稍候...',numeric:'數值型',categ:'類別型',statusLoaded:(n,c)=>`「${n}」載入成功，共 ${c} 筆資料`,parseErr:'解析失敗：',fetchErr:'API 請求失敗：',tabOverview:'分析摘要與視覺化',tabData:'資料明細與匯出'},
-  en:{title:'Data Analysis Dashboard',langBtn:'中文',ctApi:'API Source',dropText:'Drag & drop or <em>click</em> file (JSON/XML/CSV/Excel)',fetchBtn:'Fetch',genBtn:'Generate Dashboard',mlTotal:'Total Rows',mlCols:'Total Cols',mlFiltered:'Filtered',mlNum:'Numeric Cols',stFilter:'Global Filters & Search',stStats:'Descriptive Statistics',stViz:'Visualization',stTable:'Data Table',shN:'Valid Count',shMean:'Mean',shMax:'Max',shMin:'Min',shVar:'Variance',shUnique:'Unique',emptyCol:'Empty',vlCol:'Column:',vlType:'Chart:',searchPh:'Search all columns...',allOpt:'-- All --',noData:'No matching data',loaderText:'Processing...',numeric:'Numeric',categ:'Category',statusLoaded:(n,c)=>`"${n}" loaded — ${c} records`,parseErr:'Parse failed: ',fetchErr:'Fetch failed: ',tabOverview:'Summary & Chart',tabData:'Data & Export'}
+  zh:{title:'資料分析與轉換儀表板',langBtn:'English',ctApi:'API 來源',dropText:'拖曳或<em>點擊選擇</em>檔案 (JSON / XML / CSV / Excel)',fetchBtn:'載入資料',genBtn:'生成分析報表',mlTotal:'總筆數',mlCols:'總欄位數',mlFiltered:'篩選後筆數',mlNum:'數值型欄位',stFilter:'全域資料篩選與搜尋',stStats:'敘述統計 (Descriptive Statistics)',stViz:'資料視覺化',stTable:'資料明細表',shN:'有效筆數',shMean:'平均值',shMax:'最大值',shMin:'最小值',shVar:'變異數',shUnique:'唯一值',emptyCol:'空欄位',vlCol:'分析欄位：',vlType:'圖表類型：',searchPh:'關鍵字搜尋所有欄位...',allOpt:'-- 全部 --',noData:'沒有符合條件的資料',loaderText:'處理中，請稍候...',numeric:'數值型',categ:'類別型',statusLoaded:(n,c)=>`「${n}」載入成功，共 ${c} 筆資料`,parseErr:'解析失敗：',fetchErr:'API 請求失敗：',readErr:'檔案讀取失敗',tabOverview:'分析摘要與視覺化',tabData:'資料明細與匯出',rowLimitHint:(shown,total)=>`⚡ 畫面預覽最多顯示前 ${shown} 筆，完整 ${total.toLocaleString()} 筆資料請點擊上方按鈕匯出。`},
+  en:{title:'Data Analysis Dashboard',langBtn:'中文',ctApi:'API Source',dropText:'Drag & drop or <em>click</em> file (JSON/XML/CSV/Excel)',fetchBtn:'Fetch',genBtn:'Generate Dashboard',mlTotal:'Total Rows',mlCols:'Total Cols',mlFiltered:'Filtered',mlNum:'Numeric Cols',stFilter:'Global Filters & Search',stStats:'Descriptive Statistics',stViz:'Visualization',stTable:'Data Table',shN:'Valid Count',shMean:'Mean',shMax:'Max',shMin:'Min',shVar:'Variance',shUnique:'Unique',emptyCol:'Empty',vlCol:'Column:',vlType:'Chart:',searchPh:'Search all columns...',allOpt:'-- All --',noData:'No matching data',loaderText:'Processing...',numeric:'Numeric',categ:'Category',statusLoaded:(n,c)=>`"${n}" loaded — ${c} records`,parseErr:'Parse failed: ',fetchErr:'Fetch failed: ',readErr:'File read failed',tabOverview:'Summary & Chart',tabData:'Data & Export',rowLimitHint:(shown,total)=>`⚡ Showing first ${shown} rows. Export the full ${total.toLocaleString()} records via the buttons above.`}
 };
 let lang='zh',origData=[],viewData=[],headers=[],sortCol=null,sortDir='asc',myChart=null;
+
+Chart.defaults.font.size = 14;
+Chart.defaults.color = '#495057';
 
 const $=id=>document.getElementById(id);
 const loader=$('loader'),main=$('main'),statusBar=$('status-bar');
@@ -298,14 +304,43 @@ function showLoader(v){v?loader.classList.remove('hidden'):loader.classList.add(
 function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 
 function parseXml(str){
-  const doc=new DOMParser().parseFromString(str,'application/xml');
-  if(doc.querySelector('parsererror'))throw new Error('XML parse error');
-  const root=doc.documentElement,tag=root.children[0]?.tagName;
-  return Array.from(doc.getElementsByTagName(tag)).map(n=>{let o={};Array.from(n.children).forEach(c=>o[c.tagName]=c.textContent.trim());return o;});
+  const doc = new DOMParser().parseFromString(str, 'application/xml');
+  if (doc.querySelector('parsererror')) throw new Error('XML parse error');
+  const root = doc.documentElement;
+  return Array.from(root.children).map(n => {
+    const o = {};
+    Array.from(n.children).forEach(c => { o[c.tagName] = c.textContent.trim(); });
+    return o;
+  });
+}
+function parseCsvLine(line){
+  const out = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQ) {
+      if (ch === '"' && line[i+1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') { inQ = false; }
+      else { cur += ch; }
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ',') { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
 }
 function parseCsv(str){
-  const lines=str.trim().split(/\r?\n/),hs=lines[0].split(',').map(s=>s.replace(/(^"|"$)/g,''));
-  return lines.slice(1).map(l=>{let o={};l.split(',').forEach((v,i)=>o[hs[i]]=v.replace(/(^"|"$)/g,''));return o;});
+  const lines = str.replace(/^﻿/, '').trim().split(/\r?\n/);
+  if (!lines.length) return [];
+  const hs = parseCsvLine(lines[0]);
+  return lines.slice(1).map(l => {
+    const cols = parseCsvLine(l);
+    const o = {};
+    hs.forEach((h, i) => { o[h] = cols[i] ?? ''; });
+    return o;
+  });
 }
 function parseXlsx(buf){
   const wb=XLSX.read(new Uint8Array(buf),{type:'array'});
@@ -316,25 +351,38 @@ function parseXlsx(buf){
   return rows.slice(hi+1).filter(r=>r.length>0).map(r=>{let o={};hs.forEach((h,i)=>o[h]=r[i]);return o;});
 }
 
+function unwrapArrayLike(data){
+  if (Array.isArray(data)) return data;
+  if (data && typeof data === 'object') {
+    const k = Object.keys(data).find(k => Array.isArray(data[k]));
+    if (k) return data[k];
+  }
+  return data;
+}
 function handleFile(file){
-  if(!file)return;
-  const name=file.name.toLowerCase(),isXls=name.endsWith('.xls')||name.endsWith('.xlsx');
+  if (!file) return;
+  const name = file.name.toLowerCase();
+  const isXls = name.endsWith('.xls') || name.endsWith('.xlsx');
   showLoader(true);
-  const rd=new FileReader();
-  rd.onload=e=>{setTimeout(()=>{
-    try{
+  const rd = new FileReader();
+  rd.onload = e => setTimeout(() => {
+    try {
       let data;
-      if(name.endsWith('.json'))data=JSON.parse(e.target.result);
-      else if(name.endsWith('.xml'))data=parseXml(e.target.result);
-      else if(name.endsWith('.csv'))data=parseCsv(e.target.result);
-      else if(isXls)data=parseXlsx(e.target.result);
-      if(!Array.isArray(data)&&typeof data==='object'){const k=Object.keys(data).find(k=>Array.isArray(data[k]));if(k)data=data[k];}
-      prepareGen(data,file.name);
-    }catch(err){alert(t('parseErr')+err.message);}
-    finally{showLoader(false);}
-  },10);};
-  rd.onerror=()=>{showLoader(false);alert('Read error');};
-  isXls?rd.readAsArrayBuffer(file):rd.readAsText(file,'UTF-8');
+      if (name.endsWith('.json')) data = JSON.parse(e.target.result);
+      else if (name.endsWith('.xml')) data = parseXml(e.target.result);
+      else if (name.endsWith('.csv')) data = parseCsv(e.target.result);
+      else if (isXls) data = parseXlsx(e.target.result);
+      data = unwrapArrayLike(data);
+      if (!Array.isArray(data) || !data.length) throw new Error('Empty or non-array data');
+      prepareGen(data, file.name);
+    } catch (err) {
+      alert(t('parseErr') + err.message);
+    } finally {
+      showLoader(false);
+    }
+  }, 10);
+  rd.onerror = () => { showLoader(false); alert(t('readErr')); };
+  if (isXls) rd.readAsArrayBuffer(file); else rd.readAsText(file, 'UTF-8');
 }
 
 const dz=$('dropzone'),fi=$('file-input');
@@ -345,25 +393,31 @@ fi.addEventListener('change',e=>handleFile(e.target.files[0]));
 ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,()=>dz.classList.remove('hl')));
 dz.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
 
-$('fetch-btn').addEventListener('click',async()=>{
-  const url=$('api-url').value.trim();if(!url)return;
+$('fetch-btn').addEventListener('click', async () => {
+  const url = $('api-url').value.trim();
+  if (!url) return;
   showLoader(true);
-  try{
-    const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);
-    const txt=await res.text();
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const txt = await res.text();
     let data;
-    try{data=JSON.parse(txt);}catch{try{data=parseXml(txt);}catch{data=parseCsv(txt);}}
-    if(!Array.isArray(data)&&typeof data==='object'){const k=Object.keys(data).find(k=>Array.isArray(data[k]));if(k)data=data[k];}
-    if(!Array.isArray(data)||!data.length)throw new Error('Not an array');
-    prepareGen(data,new URL(url).hostname);
-  }catch(e){alert(t('fetchErr')+e.message);}
-  finally{showLoader(false);}
+    try { data = JSON.parse(txt); }
+    catch { try { data = parseXml(txt); } catch { data = parseCsv(txt); } }
+    data = unwrapArrayLike(data);
+    if (!Array.isArray(data) || !data.length) throw new Error('Not an array');
+    prepareGen(data, new URL(url).hostname);
+  } catch (e) {
+    alert(t('fetchErr') + e.message);
+  } finally {
+    showLoader(false);
+  }
 });
 
 function prepareGen(data,name){
   origData=data;main.classList.add('hidden');
   statusBar.classList.remove('hidden');
-  $('status-text').innerHTML=`${T[lang].statusLoaded(name,data.length)}`;
+  $('status-text').textContent=T[lang].statusLoaded(name,data.length);
 }
 $('gen-btn').addEventListener('click',()=>{
   showLoader(true);
@@ -379,32 +433,53 @@ $('gen-btn').addEventListener('click',()=>{
 });
 
 function renderFilters(){
-  const g=$('filter-grid');g.innerHTML='';
-  headers.slice(0, 15).forEach(h=>{
-    const d=document.createElement('div');d.className='filter-group';
-    d.innerHTML=`<label title="${escHtml(h)}">${escHtml(h)}</label><select data-col="${escHtml(h)}"><option value="">${t('allOpt')}</option></select>`;
-    d.querySelector('select').addEventListener('change',updateView);
+  const g = $('filter-grid');
+  g.innerHTML = '';
+  headers.forEach(h => {
+    const d = document.createElement('div');
+    d.className = 'filter-group';
+    d.innerHTML = `<label title="${escHtml(h)}">${escHtml(h)}</label><select data-col="${escHtml(h)}"><option value="">${t('allOpt')}</option></select>`;
+    d.querySelector('select').addEventListener('change', updateView);
     g.appendChild(d);
   });
 }
 
 function updateFilterOptions(){
-  document.querySelectorAll('#filter-grid select').forEach(sel=>{
-    const col=sel.dataset.col,cur=sel.value;
-    let avail=[...origData];
-    document.querySelectorAll('#filter-grid select').forEach(o=>{if(o!==sel&&o.value)avail=avail.filter(r=>String(r[o.dataset.col])===o.value);});
-    const uniq=[...new Set(avail.map(r=>r[col]))].filter(v=>v!=null&&String(v).trim()!=='').sort((a,b)=>String(a).localeCompare(String(b),'zh-Hant'));
-    sel.innerHTML=`<option value="">${t('allOpt')}</option>`+uniq.map(v=>`<option value="${escHtml(String(v))}"${String(v)===cur?' selected':''}>${escHtml(String(v))}</option>`).join('');
+  const selects = document.querySelectorAll('#filter-grid select');
+  const active = document.activeElement;
+  selects.forEach(sel => {
+    // Skip rebuilding the currently focused select to preserve its open state.
+    if (sel === active) return;
+    const col = sel.dataset.col, cur = sel.value;
+    let avail = origData;
+    selects.forEach(o => { if (o !== sel && o.value) avail = avail.filter(r => String(r[o.dataset.col]) === o.value); });
+    const uniq = [...new Set(avail.map(r => r[col]))]
+      .filter(v => v != null && String(v).trim() !== '')
+      .sort((a, b) => String(a).localeCompare(String(b), 'zh-Hant'));
+    sel.innerHTML = `<option value="">${t('allOpt')}</option>` +
+      uniq.map(v => `<option value="${escHtml(String(v))}"${String(v) === cur ? ' selected' : ''}>${escHtml(String(v))}</option>`).join('');
   });
 }
 
 function updateView(){
-  let d=[...origData];
-  document.querySelectorAll('#filter-grid select').forEach(sel=>{if(sel.value)d=d.filter(r=>String(r[sel.dataset.col])===sel.value);});
-  const term=$('search').value.toLowerCase().trim();
-  if(term)d=d.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(term)));
-  viewData=d;
-  if(sortCol)viewData.sort((a,b)=>{let va=a[sortCol],vb=b[sortCol];if(va==null)return 1;if(vb==null)return-1;let c=typeof va==='number'&&typeof vb==='number'?va-vb:String(va).localeCompare(String(vb));return sortDir==='asc'?c:-c;});
+  let d = origData;
+  document.querySelectorAll('#filter-grid select').forEach(sel => {
+    if (sel.value) d = d.filter(r => String(r[sel.dataset.col]) === sel.value);
+  });
+  const term = $('search').value.toLowerCase().trim();
+  if (term) d = d.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(term)));
+  viewData = d === origData ? [...origData] : d;
+  if (sortCol) {
+    viewData.sort((a, b) => {
+      const va = a[sortCol], vb = b[sortCol];
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      const c = (typeof va === 'number' && typeof vb === 'number')
+        ? va - vb
+        : String(va).localeCompare(String(vb));
+      return sortDir === 'asc' ? c : -c;
+    });
+  }
   updateFilterOptions();
   renderMetrics();
   renderStats();
@@ -487,9 +562,6 @@ function renderChart(){
   const vals=keys.map(k=>counts[k]);
   if(myChart)myChart.destroy();
   const colors=keys.map((_,i)=>`hsl(${Math.round(i*360/keys.length)}, 70%, 60%)`);
-  
-  Chart.defaults.font.size = 14;
-  Chart.defaults.color = '#495057';
 
   myChart=new Chart(ctx,{
     type,
@@ -537,42 +609,85 @@ function renderChart(){
   });
 }
 
+const ROW_PREVIEW_LIMIT = 200;
 function renderTable(){
-  const tw=$('table-wrap');
-  const dis=!viewData.length;
-  ['ex-xlsx','ex-csv','ex-json','ex-xml'].forEach(id=>$(id).disabled=dis);
-  if(dis){tw.innerHTML=`<div class="empty">${t('noData')}</div>`;return;}
-  const tbl=document.createElement('table');tbl.className='data-table';
-  const thead=tbl.createTHead().insertRow();
-  headers.forEach(h=>{
-    const th=document.createElement('th');th.textContent=h;
-    if(sortCol===h)th.classList.add('sort-'+sortDir);
-    th.addEventListener('click',()=>{sortDir=sortCol===h&&sortDir==='asc'?'desc':'asc';sortCol=h;updateView();});
+  const tw = $('table-wrap');
+  const dis = !viewData.length;
+  ['ex-xlsx','ex-csv','ex-json','ex-xml'].forEach(id => { $(id).disabled = dis; });
+  if (dis) { tw.innerHTML = `<div class="empty">${t('noData')}</div>`; return; }
+  const tbl = document.createElement('table');
+  tbl.className = 'data-table';
+  const thead = tbl.createTHead().insertRow();
+  headers.forEach(h => {
+    const th = document.createElement('th');
+    th.textContent = h;
+    if (sortCol === h) th.classList.add('sort-' + sortDir);
+    th.addEventListener('click', () => {
+      sortDir = (sortCol === h && sortDir === 'asc') ? 'desc' : 'asc';
+      sortCol = h;
+      updateView();
+    });
     thead.appendChild(th);
   });
-  const tb=tbl.createTBody();
-  
-  const renderLimit = viewData.slice(0, 200);
-  renderLimit.forEach(r=>{const tr=tb.insertRow();headers.forEach(h=>tr.insertCell().textContent=r[h]??'');});
-  
-  tw.innerHTML='';tw.appendChild(tbl);
-  if(viewData.length > 200) {
+  const tb = tbl.createTBody();
+  viewData.slice(0, ROW_PREVIEW_LIMIT).forEach(r => {
+    const tr = tb.insertRow();
+    headers.forEach(h => { tr.insertCell().textContent = r[h] ?? ''; });
+  });
+  tw.innerHTML = '';
+  tw.appendChild(tbl);
+  if (viewData.length > ROW_PREVIEW_LIMIT) {
     const hint = document.createElement('div');
-    hint.style.cssText = "text-align:center; padding: 20px; font-size: 15px; color: #6c757d; font-weight: 500;";
-    hint.textContent = `⚡ 畫面預覽最多顯示前 200 筆，完整 ${viewData.length.toLocaleString()} 筆資料請點擊上方按鈕匯出。`;
+    hint.style.cssText = 'text-align:center; padding: 20px; font-size: 15px; color: var(--color-text-secondary); font-weight: 500;';
+    hint.textContent = T[lang].rowLimitHint(ROW_PREVIEW_LIMIT, viewData.length);
     tw.appendChild(hint);
   }
 }
 
-$('search').addEventListener('keydown',e=>{if(e.key==='Enter')updateView();});
-$('search').addEventListener('input',()=>{if(!$('search').value)updateView();});
+let searchTimer;
+$('search').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(updateView, 250);
+});
 $('viz-col').addEventListener('change',renderChart);
 $('viz-type').addEventListener('change',renderChart);
 
-$('ex-xlsx').addEventListener('click',()=>{const ws=XLSX.utils.json_to_sheet(viewData),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Data');XLSX.writeFile(wb,'data.xlsx');});
-$('ex-csv').addEventListener('click',()=>{const csv=[headers.join(',')].concat(viewData.map(r=>headers.map(h=>`"${String(r[h]||'').replace(/"/g,'""')}"`).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='data.csv';a.click();});
-$('ex-json').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(viewData,null,2)],{type:'application/json'}));a.download='data.json';a.click();});
-$('ex-xml').addEventListener('click',()=>{let xml='<?xml version="1.0" encoding="UTF-8"?>\n<data>\n'+viewData.map(r=>'  <record>\n'+headers.map(h=>`    <${h.replace(/\W/g,'_')}>${escHtml(r[h]||'')}</${h.replace(/\W/g,'_')}>`).join('\n')+'\n  </record>').join('\n')+'\n</data>';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/xml'}));a.download='data.xml';a.click();});
+function download(blob, filename){
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function xmlTag(h){
+  let n = String(h).replace(/[^A-Za-z0-9_.\-]/g, '_');
+  if (!/^[A-Za-z_]/.test(n)) n = '_' + n;
+  return n;
+}
+$('ex-xlsx').addEventListener('click', () => {
+  const ws = XLSX.utils.json_to_sheet(viewData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Data');
+  XLSX.writeFile(wb, 'data.xlsx');
+});
+$('ex-csv').addEventListener('click', () => {
+  const escape = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = [headers.map(escape).join(',')]
+    .concat(viewData.map(r => headers.map(h => escape(r[h])).join(',')))
+    .join('\n');
+  download(new Blob(['﻿' + csv], {type: 'text/csv;charset=utf-8;'}), 'data.csv');
+});
+$('ex-json').addEventListener('click', () => {
+  download(new Blob([JSON.stringify(viewData, null, 2)], {type: 'application/json'}), 'data.json');
+});
+$('ex-xml').addEventListener('click', () => {
+  const tags = headers.map(xmlTag);
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<data>\n' +
+    viewData.map(r => '  <record>\n' +
+      headers.map((h, i) => `    <${tags[i]}>${escHtml(r[h] ?? '')}</${tags[i]}>`).join('\n') +
+      '\n  </record>').join('\n') +
+    '\n</data>';
+  download(new Blob([xml], {type: 'application/xml'}), 'data.xml');
+});
 
 setLang('zh');
 </script>
