@@ -46,6 +46,24 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 .api-row input:focus{outline:none;border-color:var(--color-accent);box-shadow:0 0 0 3px rgba(52,152,219,0.15)}
 .btn-primary{font-size:16px;padding:12px 24px;border:none;border-radius:var(--border-radius-md);background:var(--color-accent);color:#fff;cursor:pointer;white-space:nowrap;font-weight:500; transition: background 0.2s;}
 .btn-primary:hover{background:var(--color-accent-hover)}
+.btn-primary:disabled{background:#9ec5e0;cursor:wait}
+
+.api-meta{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;font-size:14px;color:var(--color-text-secondary)}
+.api-toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.api-toggle input{cursor:pointer}
+.channel-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;background:var(--color-background-info);color:var(--color-text-info)}
+.channel-badge.ok{background:#e8f5e9;color:#1b5e20}
+.channel-badge.warn{background:#fff3e0;color:#e65100}
+.channel-badge.err{background:#ffebee;color:#b71c1c}
+
+.api-quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.api-quick:empty{display:none}
+.quick-btn{font-size:13px;padding:6px 12px;border:1px solid var(--color-border-secondary);border-radius:16px;background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all 0.15s}
+.quick-btn:hover{background:var(--color-background-primary);border-color:var(--color-accent);color:var(--color-accent)}
+
+.debug-wrap{margin-top:12px;border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);font-size:13px}
+.debug-wrap summary{padding:8px 12px;cursor:pointer;color:var(--color-text-secondary);font-weight:500;user-select:none}
+.debug-wrap pre{padding:12px;margin:0;border-top:1px solid var(--color-border-tertiary);font-family:var(--font-mono);font-size:12px;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
 
 .dropzone{border:2px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:3rem 2rem;text-align:center;cursor:pointer;background:var(--color-background-primary);transition:all 0.2s; display:flex; flex-direction: column; align-items: center; justify-content: center;}
 .dropzone:hover,.dropzone.hl{border-color:var(--color-accent);background:var(--color-background-info)}
@@ -162,6 +180,15 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
         <input type="text" id="api-url" placeholder="輸入 API 網址 (JSON / XML / CSV)..." />
         <button class="btn-primary" id="fetch-btn">載入資料</button>
       </div>
+      <div class="api-meta">
+        <label class="api-toggle"><input type="checkbox" id="use-proxy" checked> <span id="lbl-use-proxy">直連失敗時自動透過公用代理 (AllOrigins)</span></label>
+        <span id="channel-badge" class="channel-badge hidden"></span>
+      </div>
+      <div id="api-quick" class="api-quick"></div>
+      <details id="debug-wrap" class="debug-wrap hidden">
+        <summary id="debug-summary">回應結構透視 (Debug)</summary>
+        <pre id="debug-box"></pre>
+      </details>
     </div>
     <div class="dropzone" id="dropzone">
       <div class="dropzone-icon">
@@ -252,8 +279,8 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 const T={
-  zh:{title:'資料分析與轉換儀表板',langBtn:'English',ctApi:'API 來源',dropText:'拖曳或<em>點擊選擇</em>檔案 (JSON / XML / CSV / Excel)',fetchBtn:'載入資料',genBtn:'生成分析報表',mlTotal:'總筆數',mlCols:'總欄位數',mlFiltered:'篩選後筆數',mlNum:'數值型欄位',stFilter:'全域資料篩選與搜尋',stStats:'敘述統計 (Descriptive Statistics)',stViz:'資料視覺化',stTable:'資料明細表',shN:'有效筆數',shMean:'平均值',shMax:'最大值',shMin:'最小值',shVar:'變異數',shUnique:'唯一值',emptyCol:'空欄位',vlCol:'分析欄位：',vlType:'圖表類型：',searchPh:'關鍵字搜尋所有欄位...',allOpt:'-- 全部 --',noData:'沒有符合條件的資料',loaderText:'處理中，請稍候...',numeric:'數值型',categ:'類別型',statusLoaded:(n,c)=>`「${n}」載入成功，共 ${c} 筆資料`,parseErr:'解析失敗：',fetchErr:'API 請求失敗：',readErr:'檔案讀取失敗',tabOverview:'分析摘要與視覺化',tabData:'資料明細與匯出',rowLimitHint:(shown,total)=>`⚡ 畫面預覽最多顯示前 ${shown} 筆，完整 ${total.toLocaleString()} 筆資料請點擊上方按鈕匯出。`},
-  en:{title:'Data Analysis Dashboard',langBtn:'中文',ctApi:'API Source',dropText:'Drag & drop or <em>click</em> file (JSON/XML/CSV/Excel)',fetchBtn:'Fetch',genBtn:'Generate Dashboard',mlTotal:'Total Rows',mlCols:'Total Cols',mlFiltered:'Filtered',mlNum:'Numeric Cols',stFilter:'Global Filters & Search',stStats:'Descriptive Statistics',stViz:'Visualization',stTable:'Data Table',shN:'Valid Count',shMean:'Mean',shMax:'Max',shMin:'Min',shVar:'Variance',shUnique:'Unique',emptyCol:'Empty',vlCol:'Column:',vlType:'Chart:',searchPh:'Search all columns...',allOpt:'-- All --',noData:'No matching data',loaderText:'Processing...',numeric:'Numeric',categ:'Category',statusLoaded:(n,c)=>`"${n}" loaded — ${c} records`,parseErr:'Parse failed: ',fetchErr:'Fetch failed: ',readErr:'File read failed',tabOverview:'Summary & Chart',tabData:'Data & Export',rowLimitHint:(shown,total)=>`⚡ Showing first ${shown} rows. Export the full ${total.toLocaleString()} records via the buttons above.`}
+  zh:{title:'資料分析與轉換儀表板',langBtn:'English',ctApi:'API 來源',dropText:'拖曳或<em>點擊選擇</em>檔案 (JSON / XML / CSV / Excel)',fetchBtn:'載入資料',genBtn:'生成分析報表',mlTotal:'總筆數',mlCols:'總欄位數',mlFiltered:'篩選後筆數',mlNum:'數值型欄位',stFilter:'全域資料篩選與搜尋',stStats:'敘述統計 (Descriptive Statistics)',stViz:'資料視覺化',stTable:'資料明細表',shN:'有效筆數',shMean:'平均值',shMax:'最大值',shMin:'最小值',shVar:'變異數',shUnique:'唯一值',emptyCol:'空欄位',vlCol:'分析欄位：',vlType:'圖表類型：',searchPh:'關鍵字搜尋所有欄位...',allOpt:'-- 全部 --',noData:'沒有符合條件的資料',loaderText:'處理中，請稍候...',numeric:'數值型',categ:'類別型',statusLoaded:(n,c)=>`「${n}」載入成功，共 ${c} 筆資料`,parseErr:'解析失敗：',fetchErr:'API 請求失敗：',readErr:'檔案讀取失敗',tabOverview:'分析摘要與視覺化',tabData:'資料明細與匯出',rowLimitHint:(shown,total)=>`⚡ 畫面預覽最多顯示前 ${shown} 筆，完整 ${total.toLocaleString()} 筆資料請點擊上方按鈕匯出。`,useProxy:'直連失敗時自動透過公用代理 (AllOrigins)',debugTitle:'回應結構透視 (Debug)',chTrying:n=>`嘗試通道：${n}`,chOk:n=>`通道：${n} ✓`,chFail:'所有通道皆失敗',chTimeout:s=>`請求逾時（>${s} 秒）`,noArray:'連線成功，但無法自動辨識資料陣列；請查看下方「回應結構透視」'},
+  en:{title:'Data Analysis Dashboard',langBtn:'中文',ctApi:'API Source',dropText:'Drag & drop or <em>click</em> file (JSON/XML/CSV/Excel)',fetchBtn:'Fetch',genBtn:'Generate Dashboard',mlTotal:'Total Rows',mlCols:'Total Cols',mlFiltered:'Filtered',mlNum:'Numeric Cols',stFilter:'Global Filters & Search',stStats:'Descriptive Statistics',stViz:'Visualization',stTable:'Data Table',shN:'Valid Count',shMean:'Mean',shMax:'Max',shMin:'Min',shVar:'Variance',shUnique:'Unique',emptyCol:'Empty',vlCol:'Column:',vlType:'Chart:',searchPh:'Search all columns...',allOpt:'-- All --',noData:'No matching data',loaderText:'Processing...',numeric:'Numeric',categ:'Category',statusLoaded:(n,c)=>`"${n}" loaded — ${c} records`,parseErr:'Parse failed: ',fetchErr:'Fetch failed: ',readErr:'File read failed',tabOverview:'Summary & Chart',tabData:'Data & Export',rowLimitHint:(shown,total)=>`⚡ Showing first ${shown} rows. Export the full ${total.toLocaleString()} records via the buttons above.`,useProxy:'Use public proxy (AllOrigins) on direct-fetch failure',debugTitle:'Response structure (Debug)',chTrying:n=>`Trying channel: ${n}`,chOk:n=>`Channel: ${n} ✓`,chFail:'All channels failed',chTimeout:s=>`Request timed out (>${s}s)`,noArray:'Connected but could not auto-detect a data array; see the Debug panel below'}
 };
 let lang='zh',origData=[],viewData=[],headers=[],sortCol=null,sortDir='asc',myChart=null;
 
@@ -286,6 +313,8 @@ function setLang(l){
   $('search').placeholder=t('searchPh');
   $('tab-overview').textContent=t('tabOverview');
   $('tab-data').textContent=t('tabData');
+  $('lbl-use-proxy').textContent=t('useProxy');
+  $('debug-summary').textContent=t('debugTitle');
   if(origData.length>0){renderFilters();updateView();}
 }
 $('lang-btn').addEventListener('click',()=>setLang(lang==='zh'?'en':'zh'));
@@ -351,13 +380,143 @@ function parseXlsx(buf){
   return rows.slice(hi+1).filter(r=>r.length>0).map(r=>{let o={};hs.forEach((h,i)=>o[h]=r[i]);return o;});
 }
 
+const PROXY_LIST = [
+  { name: 'Direct', prefix: '' },
+  { name: 'AllOrigins-RAW', prefix: 'https://api.allorigins.win/raw?url=' },
+  { name: 'AllOrigins-GET', prefix: 'https://api.allorigins.win/get?url=', wrapped: true }
+];
+const FETCH_TIMEOUT_MS = 20000;
+const WALK_DEPTH_LIMIT = 8;
+const WALK_SAMPLE_SIZE = 5;
+const PREFERRED_ARRAY_KEYS = ['data', 'items', 'records', 'results', 'rows', 'list', 'value'];
+
+function isPlainObject(v){
+  return Object.prototype.toString.call(v) === '[object Object]';
+}
+
+// 巢狀物件展平：`a.b.c` 形式；陣列以 ' | ' 串接；循環引用標示
+function flattenObject(obj, prefix = '', result = {}, seen = new WeakSet()){
+  if (!isPlainObject(obj)) return result;
+  if (seen.has(obj)) { result[prefix || '(root)'] = '[circular]'; return result; }
+  seen.add(obj);
+  for (const key of Object.keys(obj)) {
+    const newKey = prefix ? `${prefix}.${key}` : key;
+    const value = obj[key];
+    if (value == null) {
+      result[newKey] = '';
+    } else if (Array.isArray(value)) {
+      result[newKey] = value.every(v => typeof v !== 'object' || v === null)
+        ? value.join(' | ')
+        : value.map(v => { try { return JSON.stringify(v); } catch { return String(v); } }).join(' | ');
+    } else if (isPlainObject(value)) {
+      flattenObject(value, newKey, result, seen);
+    } else {
+      result[newKey] = value;
+    }
+  }
+  return result;
+}
+
+// 在任意巢狀 JSON 中找出「最像資料表」的陣列
+function findBestDataArray(root){
+  if (Array.isArray(root)) return root;
+  if (!isPlainObject(root)) return null;
+  const candidates = [];
+  const seen = new WeakSet();
+  function score(arr, path){
+    let s = arr.length;
+    if (arr.length > 0 && arr.every(isPlainObject)) s += 1000;
+    else if (arr.length > 0 && arr.some(isPlainObject)) s += 500;
+    if (PREFERRED_ARRAY_KEYS.some(k => path.endsWith('.' + k) || path === k)) s += 300;
+    return s;
+  }
+  function walk(node, path = '', depth = 0){
+    if (depth > WALK_DEPTH_LIMIT || node == null) return;
+    if (Array.isArray(node)) {
+      candidates.push({ path, value: node, score: score(node, path) });
+      node.slice(0, WALK_SAMPLE_SIZE).forEach((item, i) => {
+        if (isPlainObject(item) || Array.isArray(item)) walk(item, `${path}[${i}]`, depth + 1);
+      });
+      return;
+    }
+    if (!isPlainObject(node) || seen.has(node)) return;
+    seen.add(node);
+    for (const k of Object.keys(node)) walk(node[k], path ? `${path}.${k}` : k, depth + 1);
+  }
+  walk(root);
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates[0].value;
+}
+
 function unwrapArrayLike(data){
   if (Array.isArray(data)) return data;
-  if (data && typeof data === 'object') {
-    const k = Object.keys(data).find(k => Array.isArray(data[k]));
-    if (k) return data[k];
-  }
+  const found = findBestDataArray(data);
+  if (found) return found;
+  if (isPlainObject(data) && Object.keys(data).length > 0) return [data];
   return data;
+}
+
+function setChannelBadge(text, kind){
+  const b = $('channel-badge');
+  if (!text) { b.classList.add('hidden'); return; }
+  b.classList.remove('hidden', 'ok', 'warn', 'err');
+  if (kind) b.classList.add(kind);
+  b.textContent = text;
+}
+
+function renderDebugInfo(raw){
+  const lines = ['🕵️ Response structure', '='.repeat(40)];
+  if (Array.isArray(raw)) {
+    lines.push(`[Top] Array(length=${raw.length})`);
+    if (raw.length) {
+      lines.push(`Sample type: ${typeof raw[0]}`);
+      if (isPlainObject(raw[0])) lines.push(`Sample keys: ${Object.keys(raw[0]).join(', ') || '(none)'}`);
+    }
+  } else if (isPlainObject(raw)) {
+    lines.push('[Top] Object');
+    lines.push(`Keys: ${Object.keys(raw).join(', ') || '(none)'}`);
+    PREFERRED_ARRAY_KEYS.forEach(k => {
+      if (k in raw) lines.push(`- ${k}: ${Array.isArray(raw[k]) ? `Array(${raw[k].length})` : typeof raw[k]}`);
+    });
+  } else {
+    lines.push(`Primitive: ${String(raw)}`);
+  }
+  $('debug-box').textContent = lines.join('\n');
+  $('debug-wrap').classList.remove('hidden');
+}
+
+// 嘗試多種格式解析；只在文字確認非 JSON 時 fallback
+function tryParsePayload(text){
+  const trimmed = text.trim();
+  try { return JSON.parse(trimmed); } catch {}
+  try { return parseXml(trimmed); } catch {}
+  return parseCsv(trimmed);
+}
+
+async function fetchThroughChannel(originalUrl, channel){
+  const target = channel.prefix ? channel.prefix + encodeURIComponent(originalUrl) : originalUrl;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(target, { signal: ctrl.signal, headers: { Accept: 'application/json, text/plain, */*' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    let text;
+    if (channel.wrapped) {
+      const env = await res.json();
+      if (!env || typeof env.contents !== 'string') throw new Error('AllOrigins envelope malformed');
+      text = env.contents;
+    } else {
+      text = await res.text();
+    }
+    if (!text.trim()) throw new Error('Empty response');
+    return text;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error(t('chTimeout')(FETCH_TIMEOUT_MS / 1000));
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 function handleFile(file){
   if (!file) return;
@@ -374,6 +533,7 @@ function handleFile(file){
       else if (isXls) data = parseXlsx(e.target.result);
       data = unwrapArrayLike(data);
       if (!Array.isArray(data) || !data.length) throw new Error('Empty or non-array data');
+      data = data.map(r => isPlainObject(r) ? flattenObject(r) : { value: r });
       prepareGen(data, file.name);
     } catch (err) {
       alert(t('parseErr') + err.message);
@@ -396,20 +556,38 @@ dz.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
 $('fetch-btn').addEventListener('click', async () => {
   const url = $('api-url').value.trim();
   if (!url) return;
+  const channels = $('use-proxy').checked ? PROXY_LIST : PROXY_LIST.slice(0, 1);
+  const errors = [];
+  let succeeded = false;
   showLoader(true);
+  $('fetch-btn').disabled = true;
+  setChannelBadge('', null);
+  $('debug-wrap').classList.add('hidden');
   try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const txt = await res.text();
-    let data;
-    try { data = JSON.parse(txt); }
-    catch { try { data = parseXml(txt); } catch { data = parseCsv(txt); } }
-    data = unwrapArrayLike(data);
-    if (!Array.isArray(data) || !data.length) throw new Error('Not an array');
-    prepareGen(data, new URL(url).hostname);
-  } catch (e) {
-    alert(t('fetchErr') + e.message);
+    for (const ch of channels) {
+      setChannelBadge(t('chTrying')(ch.name), 'warn');
+      try {
+        const text = await fetchThroughChannel(url, ch);
+        const raw = tryParsePayload(text);
+        renderDebugInfo(raw);
+        let data = unwrapArrayLike(raw);
+        if (!Array.isArray(data) || !data.length) throw new Error(t('noArray'));
+        data = data.map(r => isPlainObject(r) ? flattenObject(r) : { value: r });
+        setChannelBadge(t('chOk')(ch.name), 'ok');
+        prepareGen(data, new URL(url).hostname);
+        succeeded = true;
+        break;
+      } catch (e) {
+        console.warn(`[${ch.name}]`, e);
+        errors.push(`${ch.name}: ${e.message}`);
+      }
+    }
+    if (!succeeded) {
+      setChannelBadge(t('chFail'), 'err');
+      alert(t('fetchErr') + '\n  - ' + errors.join('\n  - '));
+    }
   } finally {
+    $('fetch-btn').disabled = false;
     showLoader(false);
   }
 });
