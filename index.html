@@ -74,6 +74,7 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 
 .status-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--color-background-secondary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:20px; flex-wrap: wrap; gap: 12px;}
 .status-bar .info{font-size:16px;font-weight: 500;color:var(--color-text-primary)}
+.paging-warn{padding:12px 16px;margin-bottom:20px;border-radius:var(--border-radius-lg);background:#fff3e0;color:#e65100;font-size:14px;line-height:1.6}
 .status-bar .info span{color:var(--color-text-secondary);font-size:14px;margin-left:8px; font-weight: normal;}
 
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
@@ -212,6 +213,7 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
     <div class="info" id="status-text"></div>
     <button class="btn-primary" id="gen-btn">生成分析報表</button>
   </div>
+  <div id="paging-warn" class="paging-warn hidden"></div>
 
   <div id="main" class="hidden">
 
@@ -288,8 +290,8 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 const T={
-  zh:{title:'資料分析與轉換儀表板',langBtn:'English',ctApi:'API 來源',dropText:'拖曳或<em>點擊選擇</em>檔案 (JSON / XML / CSV / Excel)',fetchBtn:'載入資料',genBtn:'生成分析報表',mlTotal:'總筆數',mlCols:'總欄位數',mlFiltered:'篩選後筆數',mlNum:'數值型欄位',stFilter:'全域資料篩選與搜尋',stStats:'敘述統計 (Descriptive Statistics)',stViz:'資料視覺化',stTable:'資料明細表',shN:'有效筆數',shMean:'平均值',shMax:'最大值',shMin:'最小值',shVar:'變異數',shUnique:'唯一值',emptyCol:'空欄位',vlCol:'分析欄位：',vlType:'圖表類型：',searchPh:'關鍵字搜尋所有欄位...',allOpt:'-- 全部 --',noData:'沒有符合條件的資料',loaderText:'處理中，請稍候...',numeric:'數值型',categ:'類別型',statusLoaded:(n,c)=>`「${n}」載入成功，共 ${c} 筆資料`,parseErr:'解析失敗：',fetchErr:'API 請求失敗：',readErr:'檔案讀取失敗',tabOverview:'分析摘要與視覺化',tabData:'資料明細與匯出',rowLimitHint:(shown,total)=>`⚡ 畫面預覽最多顯示前 ${shown} 筆，完整 ${total.toLocaleString()} 筆資料請點擊上方按鈕匯出。`,useProxy:'直連失敗時自動透過公用代理 (AllOrigins)',debugTitle:'回應結構透視 (Debug)',chTrying:n=>`嘗試通道：${n}`,chOk:n=>`通道：${n} ✓`,chFail:'所有通道皆失敗',chTimeout:s=>`請求逾時（>${s} 秒）`,noArray:'連線成功，但無法自動辨識資料陣列；請查看下方「回應結構透視」'},
-  en:{title:'Data Analysis Dashboard',langBtn:'中文',ctApi:'API Source',dropText:'Drag & drop or <em>click</em> file (JSON/XML/CSV/Excel)',fetchBtn:'Fetch',genBtn:'Generate Dashboard',mlTotal:'Total Rows',mlCols:'Total Cols',mlFiltered:'Filtered',mlNum:'Numeric Cols',stFilter:'Global Filters & Search',stStats:'Descriptive Statistics',stViz:'Visualization',stTable:'Data Table',shN:'Valid Count',shMean:'Mean',shMax:'Max',shMin:'Min',shVar:'Variance',shUnique:'Unique',emptyCol:'Empty',vlCol:'Column:',vlType:'Chart:',searchPh:'Search all columns...',allOpt:'-- All --',noData:'No matching data',loaderText:'Processing...',numeric:'Numeric',categ:'Category',statusLoaded:(n,c)=>`"${n}" loaded — ${c} records`,parseErr:'Parse failed: ',fetchErr:'Fetch failed: ',readErr:'File read failed',tabOverview:'Summary & Chart',tabData:'Data & Export',rowLimitHint:(shown,total)=>`⚡ Showing first ${shown} rows. Export the full ${total.toLocaleString()} records via the buttons above.`,useProxy:'Use public proxy (AllOrigins) on direct-fetch failure',debugTitle:'Response structure (Debug)',chTrying:n=>`Trying channel: ${n}`,chOk:n=>`Channel: ${n} ✓`,chFail:'All channels failed',chTimeout:s=>`Request timed out (>${s}s)`,noArray:'Connected but could not auto-detect a data array; see the Debug panel below'}
+  zh:{title:'資料分析與轉換儀表板',langBtn:'English',ctApi:'API 來源',dropText:'拖曳或<em>點擊選擇</em>檔案 (JSON / XML / CSV / Excel)',fetchBtn:'載入資料',genBtn:'生成分析報表',mlTotal:'總筆數',mlCols:'總欄位數',mlFiltered:'篩選後筆數',mlNum:'數值型欄位',stFilter:'全域資料篩選與搜尋',stStats:'敘述統計 (Descriptive Statistics)',stViz:'資料視覺化',stTable:'資料明細表',shN:'有效筆數',shMean:'平均值',shMax:'最大值',shMin:'最小值',shVar:'變異數',shUnique:'唯一值',emptyCol:'空欄位',vlCol:'分析欄位：',vlType:'圖表類型：',searchPh:'關鍵字搜尋所有欄位...',allOpt:'-- 全部 --',noData:'沒有符合條件的資料',loaderText:'處理中，請稍候...',numeric:'數值型',categ:'類別型',statusLoaded:(n,c)=>`「${n}」載入成功，共 ${c} 筆資料`,parseErr:'解析失敗：',fetchErr:'API 請求失敗：',readErr:'檔案讀取失敗',tabOverview:'分析摘要與視覺化',tabData:'資料明細與匯出',rowLimitHint:(shown,total)=>`⚡ 畫面預覽最多顯示前 ${shown} 筆，完整 ${total.toLocaleString()} 筆資料請點擊上方按鈕匯出。`,useProxy:'直連失敗時自動透過公用代理 (AllOrigins)',debugTitle:'回應結構透視 (Debug)',chTrying:n=>`嘗試通道：${n}`,chOk:n=>`通道：${n} ✓`,chFail:'所有通道皆失敗',chTimeout:s=>`請求逾時（>${s} 秒）`,noArray:'連線成功，但無法自動辨識資料陣列；請查看下方「回應結構透視」',pagingTotal:(total,n)=>`⚠️ 回應標示共 ${total.toLocaleString()} 筆，但只取得 ${n.toLocaleString()} 筆，可能只拿到第一頁。請調整分頁參數（如 limit、offset、page）取得完整資料，再核對筆數。`,pagingNext:n=>`⚠️ 回應含有「下一頁」連結，目前只取得 ${n.toLocaleString()} 筆，可能還有資料沒拿到。請調整分頁參數取得完整資料，再核對筆數。`},
+  en:{title:'Data Analysis Dashboard',langBtn:'中文',ctApi:'API Source',dropText:'Drag & drop or <em>click</em> file (JSON/XML/CSV/Excel)',fetchBtn:'Fetch',genBtn:'Generate Dashboard',mlTotal:'Total Rows',mlCols:'Total Cols',mlFiltered:'Filtered',mlNum:'Numeric Cols',stFilter:'Global Filters & Search',stStats:'Descriptive Statistics',stViz:'Visualization',stTable:'Data Table',shN:'Valid Count',shMean:'Mean',shMax:'Max',shMin:'Min',shVar:'Variance',shUnique:'Unique',emptyCol:'Empty',vlCol:'Column:',vlType:'Chart:',searchPh:'Search all columns...',allOpt:'-- All --',noData:'No matching data',loaderText:'Processing...',numeric:'Numeric',categ:'Category',statusLoaded:(n,c)=>`"${n}" loaded — ${c} records`,parseErr:'Parse failed: ',fetchErr:'Fetch failed: ',readErr:'File read failed',tabOverview:'Summary & Chart',tabData:'Data & Export',rowLimitHint:(shown,total)=>`⚡ Showing first ${shown} rows. Export the full ${total.toLocaleString()} records via the buttons above.`,useProxy:'Use public proxy (AllOrigins) on direct-fetch failure',debugTitle:'Response structure (Debug)',chTrying:n=>`Trying channel: ${n}`,chOk:n=>`Channel: ${n} ✓`,chFail:'All channels failed',chTimeout:s=>`Request timed out (>${s}s)`,noArray:'Connected but could not auto-detect a data array; see the Debug panel below',pagingTotal:(total,n)=>`⚠️ The response reports ${total.toLocaleString()} records but only ${n.toLocaleString()} were received — probably just the first page. Adjust paging parameters (e.g. limit, offset, page) to get everything, then check the count.`,pagingNext:n=>`⚠️ The response includes a next-page link; only ${n.toLocaleString()} records were received. Adjust paging parameters to get everything, then check the count.`}
 };
 let lang='zh',origData=[],viewData=[],headers=[],sortCol=null,sortDir='asc',myChart=null;
 
@@ -345,11 +347,17 @@ function parseXml(str){
   const doc = new DOMParser().parseFromString(str, 'application/xml');
   if (doc.querySelector('parsererror')) throw new Error('XML parse error');
   const root = doc.documentElement;
-  return Array.from(root.children).map(n => {
-    const o = {};
-    Array.from(n.children).forEach(c => { o[c.tagName] = c.textContent.trim(); });
-    return o;
-  });
+  return Array.from(root.children).map(n => xmlRecord(n, '', {}));
+}
+
+// 屬性與巢狀元素都展平成 `父.子` 欄位（和 JSON 一樣）；同名元素重複時以 ' | ' 串接
+function xmlRecord(el, prefix, out){
+  const put = (k, v) => { out[k] = k in out ? `${out[k]} | ${v}` : v; };
+  for (const a of el.attributes) put(prefix ? `${prefix}.${a.name}` : a.name, a.value);
+  const kids = Array.from(el.children);
+  if (!kids.length) { if (prefix) put(prefix, el.textContent.trim()); return out; }
+  kids.forEach(c => xmlRecord(c, prefix ? `${prefix}.${c.tagName}` : c.tagName, out));
+  return out;
 }
 function parseCsvLine(line){
   const out = [];
@@ -458,6 +466,30 @@ function findBestDataArray(root){
   return candidates[0].value;
 }
 
+// 回應裡的「總筆數」或「下一頁」欄位：只取得部分資料時提醒使用者
+const PAGING_TOTAL_KEYS = ['total', 'totalcount', 'total_count', 'totalrecords', 'total_records', 'totalresults', 'count', 'numfound', 'recordcount'];
+const PAGING_NEXT_KEYS = ['next', 'nextpage', 'next_page', 'nextlink', '@odata.nextlink', 'next_url'];
+function detectPaging(raw, n){
+  let total = null, next = false;
+  (function walk(node, depth){
+    if (!isPlainObject(node) || depth > 3) return;
+    for (const [k, v] of Object.entries(node)) {
+      const key = k.toLowerCase();
+      const num = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+      if (PAGING_TOTAL_KEYS.includes(key) && Number.isFinite(num) && total === null) total = num;
+      else if (PAGING_NEXT_KEYS.includes(key) && v) next = true;
+      else if (isPlainObject(v)) walk(v, depth + 1);
+    }
+  })(raw, 0);
+  if (total !== null && total > n) return t('pagingTotal')(total, n);
+  if (next) return t('pagingNext')(n);
+  return '';
+}
+function showPaging(msg){
+  $('paging-warn').textContent = msg;
+  $('paging-warn').classList.toggle('hidden', !msg);
+}
+
 function unwrapArrayLike(data){
   if (Array.isArray(data)) return data;
   const found = findBestDataArray(data);
@@ -540,10 +572,12 @@ function handleFile(file){
       else if (name.endsWith('.xml')) data = parseXml(e.target.result);
       else if (name.endsWith('.csv')) data = parseCsv(e.target.result);
       else if (isXls) data = parseXlsx(e.target.result);
+      const raw = data;
       data = unwrapArrayLike(data);
       if (!Array.isArray(data) || !data.length) throw new Error('Empty or non-array data');
       data = data.map(r => isPlainObject(r) ? flattenObject(r) : { value: r });
       prepareGen(data, file.name);
+      showPaging(detectPaging(raw, data.length));
     } catch (err) {
       alert(t('parseErr') + err.message);
     } finally {
@@ -584,6 +618,7 @@ $('fetch-btn').addEventListener('click', async () => {
         data = data.map(r => isPlainObject(r) ? flattenObject(r) : { value: r });
         setChannelBadge(t('chOk')(ch.name), 'ok');
         prepareGen(data, new URL(url).hostname);
+        showPaging(detectPaging(raw, data.length));
         succeeded = true;
         break;
       } catch (e) {
