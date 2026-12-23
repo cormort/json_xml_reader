@@ -74,6 +74,8 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 
 .status-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--color-background-secondary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:20px; flex-wrap: wrap; gap: 12px;}
 .status-bar .info{font-size:16px;font-weight: 500;color:var(--color-text-primary)}
+.src-pick{justify-content:flex-start}
+.src-pick select{flex:1;min-width:0;font-size:15px;padding:8px 12px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
 .paging-warn{padding:12px 16px;margin-bottom:20px;border-radius:var(--border-radius-lg);background:#fff3e0;color:#e65100;font-size:14px;line-height:1.6}
 .status-bar .info span{color:var(--color-text-secondary);font-size:14px;margin-left:8px; font-weight: normal;}
 
@@ -191,7 +193,7 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
         <button class="btn-primary" id="fetch-btn">載入資料</button>
       </div>
       <div class="api-meta">
-        <label class="api-toggle"><input type="checkbox" id="use-proxy" checked> <span id="lbl-use-proxy">直連失敗時自動透過公用代理 (AllOrigins)</span></label>
+        <label class="api-toggle"><input type="checkbox" id="use-proxy"> <span id="lbl-use-proxy">直連失敗時改用公用代理 (AllOrigins)；完整網址會傳給第三方，含金鑰請勿勾選</span></label>
         <span id="channel-badge" class="channel-badge hidden"></span>
       </div>
       <div id="api-quick" class="api-quick"></div>
@@ -212,6 +214,10 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
   <div id="status-bar" class="status-bar hidden">
     <div class="info" id="status-text"></div>
     <button class="btn-primary" id="gen-btn">生成分析報表</button>
+  </div>
+  <div id="src-pick" class="status-bar src-pick hidden">
+    <label id="src-label" for="src-select"></label>
+    <select id="src-select"></select>
   </div>
   <div id="paging-warn" class="paging-warn hidden"></div>
 
@@ -290,8 +296,8 @@ body{font-family:var(--font-sans); font-size:16px; background:var(--color-backgr
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 const T={
-  zh:{title:'資料分析與轉換儀表板',langBtn:'English',ctApi:'API 來源',dropText:'拖曳或<em>點擊選擇</em>檔案 (JSON / XML / CSV / Excel)',fetchBtn:'載入資料',genBtn:'生成分析報表',mlTotal:'總筆數',mlCols:'總欄位數',mlFiltered:'篩選後筆數',mlNum:'數值型欄位',stFilter:'全域資料篩選與搜尋',stStats:'敘述統計 (Descriptive Statistics)',stViz:'資料視覺化',stTable:'資料明細表',shN:'有效筆數',shMean:'平均值',shMax:'最大值',shMin:'最小值',shVar:'變異數',shUnique:'唯一值',emptyCol:'空欄位',vlCol:'分析欄位：',vlType:'圖表類型：',searchPh:'關鍵字搜尋所有欄位...',allOpt:'-- 全部 --',noData:'沒有符合條件的資料',loaderText:'處理中，請稍候...',numeric:'數值型',categ:'類別型',statusLoaded:(n,c)=>`「${n}」載入成功，共 ${c} 筆資料`,parseErr:'解析失敗：',fetchErr:'API 請求失敗：',readErr:'檔案讀取失敗',tabOverview:'分析摘要與視覺化',tabData:'資料明細與匯出',rowLimitHint:(shown,total)=>`⚡ 畫面預覽最多顯示前 ${shown} 筆，完整 ${total.toLocaleString()} 筆資料請點擊上方按鈕匯出。`,useProxy:'直連失敗時自動透過公用代理 (AllOrigins)',debugTitle:'回應結構透視 (Debug)',chTrying:n=>`嘗試通道：${n}`,chOk:n=>`通道：${n} ✓`,chFail:'所有通道皆失敗',chTimeout:s=>`請求逾時（>${s} 秒）`,noArray:'連線成功，但無法自動辨識資料陣列；請查看下方「回應結構透視」',pagingTotal:(total,n)=>`⚠️ 回應標示共 ${total.toLocaleString()} 筆，但只取得 ${n.toLocaleString()} 筆，可能只拿到第一頁。請調整分頁參數（如 limit、offset、page）取得完整資料，再核對筆數。`,pagingNext:n=>`⚠️ 回應含有「下一頁」連結，目前只取得 ${n.toLocaleString()} 筆，可能還有資料沒拿到。請調整分頁參數取得完整資料，再核對筆數。`},
-  en:{title:'Data Analysis Dashboard',langBtn:'中文',ctApi:'API Source',dropText:'Drag & drop or <em>click</em> file (JSON/XML/CSV/Excel)',fetchBtn:'Fetch',genBtn:'Generate Dashboard',mlTotal:'Total Rows',mlCols:'Total Cols',mlFiltered:'Filtered',mlNum:'Numeric Cols',stFilter:'Global Filters & Search',stStats:'Descriptive Statistics',stViz:'Visualization',stTable:'Data Table',shN:'Valid Count',shMean:'Mean',shMax:'Max',shMin:'Min',shVar:'Variance',shUnique:'Unique',emptyCol:'Empty',vlCol:'Column:',vlType:'Chart:',searchPh:'Search all columns...',allOpt:'-- All --',noData:'No matching data',loaderText:'Processing...',numeric:'Numeric',categ:'Category',statusLoaded:(n,c)=>`"${n}" loaded — ${c} records`,parseErr:'Parse failed: ',fetchErr:'Fetch failed: ',readErr:'File read failed',tabOverview:'Summary & Chart',tabData:'Data & Export',rowLimitHint:(shown,total)=>`⚡ Showing first ${shown} rows. Export the full ${total.toLocaleString()} records via the buttons above.`,useProxy:'Use public proxy (AllOrigins) on direct-fetch failure',debugTitle:'Response structure (Debug)',chTrying:n=>`Trying channel: ${n}`,chOk:n=>`Channel: ${n} ✓`,chFail:'All channels failed',chTimeout:s=>`Request timed out (>${s}s)`,noArray:'Connected but could not auto-detect a data array; see the Debug panel below',pagingTotal:(total,n)=>`⚠️ The response reports ${total.toLocaleString()} records but only ${n.toLocaleString()} were received — probably just the first page. Adjust paging parameters (e.g. limit, offset, page) to get everything, then check the count.`,pagingNext:n=>`⚠️ The response includes a next-page link; only ${n.toLocaleString()} records were received. Adjust paging parameters to get everything, then check the count.`}
+  zh:{title:'資料分析與轉換儀表板',langBtn:'English',ctApi:'API 來源',dropText:'拖曳或<em>點擊選擇</em>檔案 (JSON / XML / CSV / Excel)',fetchBtn:'載入資料',genBtn:'生成分析報表',mlTotal:'總筆數',mlCols:'總欄位數',mlFiltered:'篩選後筆數',mlNum:'數值型欄位',stFilter:'全域資料篩選與搜尋',stStats:'敘述統計 (Descriptive Statistics)',stViz:'資料視覺化',stTable:'資料明細表',shN:'有效筆數',shMean:'平均值',shMax:'最大值',shMin:'最小值',shVar:'變異數',shUnique:'唯一值',emptyCol:'空欄位',vlCol:'分析欄位：',vlType:'圖表類型：',searchPh:'關鍵字搜尋所有欄位...',allOpt:'-- 全部 --',noData:'沒有符合條件的資料',loaderText:'處理中，請稍候...',numeric:'數值型',categ:'類別型',statusLoaded:(n,c)=>`「${n}」載入成功，共 ${c} 筆資料`,parseErr:'解析失敗：',fetchErr:'API 請求失敗：',readErr:'檔案讀取失敗',tabOverview:'分析摘要與視覺化',tabData:'資料明細與匯出',rowLimitHint:(shown,total)=>`⚡ 畫面預覽最多顯示前 ${shown} 筆，完整 ${total.toLocaleString()} 筆資料請點擊上方按鈕匯出。`,useProxy:'直連失敗時改用公用代理 (AllOrigins)；完整網址會傳給第三方，含金鑰請勿勾選',proxyHint:'若網址不含金鑰等機密，可勾選「公用代理」後再試一次。',gotHtml:'伺服器回傳的是網頁（可能是維護頁或登入頁），不是資料',csvQuote:'CSV 有未閉合的引號，無法確定欄位界線',srcArray:'資料來源：',srcHeader:'表頭所在列：',srcItem:(p,n)=>`${p}（${n.toLocaleString()} 筆）`,srcRow:(n,s)=>`第 ${n} 列：${s}`,debugTitle:'回應結構透視 (Debug)',chTrying:n=>`嘗試通道：${n}`,chOk:n=>`通道：${n} ✓`,chFail:'所有通道皆失敗',chTimeout:s=>`請求逾時（>${s} 秒）`,noArray:'連線成功，但無法自動辨識資料陣列；請查看下方「回應結構透視」',pagingTotal:(total,n)=>`⚠️ 回應標示共 ${total.toLocaleString()} 筆，但只取得 ${n.toLocaleString()} 筆，可能只拿到第一頁。請調整分頁參數（如 limit、offset、page）取得完整資料，再核對筆數。`,pagingNext:n=>`⚠️ 回應含有「下一頁」連結，目前只取得 ${n.toLocaleString()} 筆，可能還有資料沒拿到。請調整分頁參數取得完整資料，再核對筆數。`},
+  en:{title:'Data Analysis Dashboard',langBtn:'中文',ctApi:'API Source',dropText:'Drag & drop or <em>click</em> file (JSON/XML/CSV/Excel)',fetchBtn:'Fetch',genBtn:'Generate Dashboard',mlTotal:'Total Rows',mlCols:'Total Cols',mlFiltered:'Filtered',mlNum:'Numeric Cols',stFilter:'Global Filters & Search',stStats:'Descriptive Statistics',stViz:'Visualization',stTable:'Data Table',shN:'Valid Count',shMean:'Mean',shMax:'Max',shMin:'Min',shVar:'Variance',shUnique:'Unique',emptyCol:'Empty',vlCol:'Column:',vlType:'Chart:',searchPh:'Search all columns...',allOpt:'-- All --',noData:'No matching data',loaderText:'Processing...',numeric:'Numeric',categ:'Category',statusLoaded:(n,c)=>`"${n}" loaded — ${c} records`,parseErr:'Parse failed: ',fetchErr:'Fetch failed: ',readErr:'File read failed',tabOverview:'Summary & Chart',tabData:'Data & Export',rowLimitHint:(shown,total)=>`⚡ Showing first ${shown} rows. Export the full ${total.toLocaleString()} records via the buttons above.`,useProxy:'Use public proxy (AllOrigins) on direct-fetch failure; the full URL goes to a third party, so leave off if it contains a key',proxyHint:'If the URL contains no key or other secret, tick the public proxy option and try again.',gotHtml:'The server returned a web page (maybe a maintenance or login page), not data',csvQuote:'The CSV has an unclosed quote, so column boundaries are ambiguous',srcArray:'Data source:',srcHeader:'Header row:',srcItem:(p,n)=>`${p} (${n.toLocaleString()} rows)`,srcRow:(n,s)=>`Row ${n}: ${s}`,debugTitle:'Response structure (Debug)',chTrying:n=>`Trying channel: ${n}`,chOk:n=>`Channel: ${n} ✓`,chFail:'All channels failed',chTimeout:s=>`Request timed out (>${s}s)`,noArray:'Connected but could not auto-detect a data array; see the Debug panel below',pagingTotal:(total,n)=>`⚠️ The response reports ${total.toLocaleString()} records but only ${n.toLocaleString()} were received — probably just the first page. Adjust paging parameters (e.g. limit, offset, page) to get everything, then check the count.`,pagingNext:n=>`⚠️ The response includes a next-page link; only ${n.toLocaleString()} records were received. Adjust paging parameters to get everything, then check the count.`}
 };
 let lang='zh',origData=[],viewData=[],headers=[],sortCol=null,sortDir='asc',myChart=null;
 
@@ -326,6 +332,7 @@ function setLang(l){
   $('tab-data').textContent=t('tabData');
   $('lbl-use-proxy').textContent=t('useProxy');
   $('debug-summary').textContent=t('debugTitle');
+  renderPicker();
   if(origData.length>0){renderFilters();updateView();}
 }
 $('lang-btn').addEventListener('click',()=>setLang(lang==='zh'?'en':'zh'));
@@ -341,7 +348,7 @@ document.querySelectorAll('.tab-btn-nav').forEach(btn => {
 });
 
 function showLoader(v){v?loader.classList.remove('hidden'):loader.classList.add('hidden');$('loader-text').textContent=t('loaderText');}
-function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
 function parseXml(str){
   const doc = new DOMParser().parseFromString(str, 'application/xml');
@@ -359,42 +366,67 @@ function xmlRecord(el, prefix, out){
   kids.forEach(c => xmlRecord(c, prefix ? `${prefix}.${c.tagName}` : c.tagName, out));
   return out;
 }
-function parseCsvLine(line){
-  const out = [];
-  let cur = '', inQ = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
+// 逐字元掃描整份 CSV，引號內的換行與逗號都屬於同一格
+function parseCsvRows(str){
+  const rows = [];
+  let row = [], cur = '', inQ = false;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
     if (inQ) {
-      if (ch === '"' && line[i+1] === '"') { cur += '"'; i++; }
-      else if (ch === '"') { inQ = false; }
-      else { cur += ch; }
-    } else {
-      if (ch === '"') inQ = true;
-      else if (ch === ',') { out.push(cur); cur = ''; }
+      if (ch === '"' && str[i+1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = false;
       else cur += ch;
     }
+    else if (ch === '"' && cur === '') inQ = true;
+    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n' || (ch === '\r' && str[i+1] === '\n')) {
+      if (ch === '\r') i++;
+      row.push(cur); rows.push(row); row = []; cur = '';
+    }
+    else cur += ch;
   }
-  out.push(cur);
-  return out;
+  if (inQ) throw new Error(t('csvQuote'));
+  row.push(cur); rows.push(row);
+  return rows;
 }
 function parseCsv(str){
-  const lines = str.replace(/^﻿/, '').trim().split(/\r?\n/);
-  if (!lines.length) return [];
-  const hs = parseCsvLine(lines[0]);
-  return lines.slice(1).map(l => {
-    const cols = parseCsvLine(l);
-    const o = {};
-    hs.forEach((h, i) => { o[h] = cols[i] ?? ''; });
-    return o;
-  });
+  const rows = parseCsvRows(str.replace(/^\uFEFF/, '').trim());
+  return rowsToRecords(rows[0], rows.slice(1));
 }
-function parseXlsx(buf){
-  const wb=XLSX.read(new Uint8Array(buf),{type:'array'});
-  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
-  let hi=rows.findIndex(r=>r&&r.length>0&&r.every(c=>c!=null&&c!==''));
-  if(hi<0)throw new Error('No header');
-  let hs=rows[hi];
-  return rows.slice(hi+1).filter(r=>r.length>0).map(r=>{let o={};hs.forEach((h,i)=>o[h]=r[i]);return o;});
+
+const isBlank = v => v == null || String(v).trim() === '';
+// 沒有名稱的欄位以「欄N」補名、重複的名稱加序號，避免整欄被丟掉或互相覆蓋
+function rowsToRecords(head, body){
+  const width = body.reduce((w, r) => Math.max(w, r.length), head.length);
+  const used = new Set(), cols = [];
+  for (let i = 0; i < width; i++) {
+    if (isBlank(head[i]) && body.every(r => isBlank(r[i]))) continue;
+    const base = isBlank(head[i]) ? `欄${i + 1}` : String(head[i]);
+    let name = base;
+    for (let k = 2; used.has(name); k++) name = `${base}_${k}`;
+    used.add(name);
+    cols.push([name, i]);
+  }
+  return body.map(r => Object.fromEntries(cols.map(([name, i]) => [name, r[i] ?? ''])));
+}
+
+const HEADER_SCAN_ROWS = 10;
+const HEADER_OPTION_ROWS = 20;
+// 回傳可選的表頭列；預設為前幾列中第一個「填滿過半欄位」的列，略過只有一格的報表標題
+function xlsxSources(buf){
+  const wb = XLSX.read(new Uint8Array(buf), {type:'array'});
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const firstRow = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']).s.r + 1 : 1;
+  const rows = XLSX.utils.sheet_to_json(ws, {header:1, blankrows:true})
+    .map((cells, i) => ({ cells: Array.from(cells), no: firstRow + i }))
+    .filter(r => !r.cells.every(isBlank));
+  const filled = rows.slice(0, HEADER_SCAN_ROWS).map(r => r.cells.filter(c => !isBlank(c)).length);
+  const index = Math.max(0, filled.findIndex(n => n >= Math.max(...filled) / 2));
+  const sources = rows.slice(0, HEADER_OPTION_ROWS).slice(0, Math.max(index + 1, rows.length - 1)).map((r, i) => ({
+    label: () => t('srcRow')(r.no, r.cells.filter(c => !isBlank(c)).join('、').slice(0, 40)),
+    build: () => rowsToRecords(r.cells, rows.slice(i + 1).map(x => x.cells))
+  }));
+  return { kind: 'srcHeader', sources, index };
 }
 
 const PROXY_LIST = [
@@ -434,10 +466,8 @@ function flattenObject(obj, prefix = '', result = {}, seen = new WeakSet()){
   return result;
 }
 
-// 在任意巢狀 JSON 中找出「最像資料表」的陣列
-function findBestDataArray(root){
-  if (Array.isArray(root)) return root;
-  if (!isPlainObject(root)) return null;
+// 在任意巢狀 JSON 中列出候選陣列，「最像資料表」的排最前；多筆記錄底下的子陣列一律排在外層之後
+function findDataArrays(root){
   const candidates = [];
   const seen = new WeakSet();
   function score(arr, path){
@@ -447,23 +477,21 @@ function findBestDataArray(root){
     if (PREFERRED_ARRAY_KEYS.some(k => path.endsWith('.' + k) || path === k)) s += 300;
     return s;
   }
-  function walk(node, path = '', depth = 0){
+  function walk(node, path = '', depth = 0, nested = false){
     if (depth > WALK_DEPTH_LIMIT || node == null) return;
     if (Array.isArray(node)) {
-      candidates.push({ path, value: node, score: score(node, path) });
+      candidates.push({ path, value: node, score: score(node, path), nested });
       node.slice(0, WALK_SAMPLE_SIZE).forEach((item, i) => {
-        if (isPlainObject(item) || Array.isArray(item)) walk(item, `${path}[${i}]`, depth + 1);
+        if (isPlainObject(item) || Array.isArray(item)) walk(item, `${path}[${i}]`, depth + 1, nested || node.length > 1);
       });
       return;
     }
     if (!isPlainObject(node) || seen.has(node)) return;
     seen.add(node);
-    for (const k of Object.keys(node)) walk(node[k], path ? `${path}.${k}` : k, depth + 1);
+    for (const k of Object.keys(node)) walk(node[k], path ? `${path}.${k}` : k, depth + 1, nested);
   }
   walk(root);
-  if (!candidates.length) return null;
-  candidates.sort((a, b) => b.score - a.score);
-  return candidates[0].value;
+  return candidates.sort((a, b) => a.nested - b.nested || b.score - a.score);
 }
 
 // 回應裡的「總筆數」或「下一頁」欄位：只取得部分資料時提醒使用者
@@ -490,13 +518,38 @@ function showPaging(msg){
   $('paging-warn').classList.toggle('hidden', !msg);
 }
 
-function unwrapArrayLike(data){
-  if (Array.isArray(data)) return data;
-  const found = findBestDataArray(data);
-  if (found) return found;
-  if (isPlainObject(data) && Object.keys(data).length > 0) return [data];
-  return data;
+const ARRAY_OPTION_LIMIT = 20;
+function jsonSources(raw){
+  const single = rows => ({ kind: 'srcArray', index: 0, sources: [{ label: () => '', build: () => rows }] });
+  if (Array.isArray(raw)) return single(raw);
+  if (!isPlainObject(raw)) return single([]);
+  const found = findDataArrays(raw);
+  if (!found.length) return single(Object.keys(raw).length ? [raw] : []);
+  const sources = found
+    .filter((c, i) => i === 0 || c.value.some(isPlainObject))
+    .slice(0, ARRAY_OPTION_LIMIT)
+    .map(c => ({ label: () => t('srcItem')(c.path, c.value.length), build: () => c.value }));
+  return { kind: 'srcArray', index: 0, sources };
 }
+
+// 目前載入的資料來源；有多個候選（陣列或表頭列）時讓使用者改選
+let picker = null;
+function useSource(p, index, name, raw){
+  const rows = p.sources[index]?.build() ?? [];
+  if (!rows.length) throw new Error('Empty or non-array data');
+  const data = rows.map(r => isPlainObject(r) ? flattenObject(r) : { value: r });
+  picker = { ...p, index, name, raw };
+  prepareGen(data, name);
+  showPaging(detectPaging(raw, data.length));
+  renderPicker();
+}
+function renderPicker(){
+  $('src-pick').classList.toggle('hidden', !picker || picker.sources.length < 2);
+  if (!picker) return;
+  $('src-label').textContent = t(picker.kind);
+  $('src-select').innerHTML = picker.sources.map((s, i) => `<option value="${i}"${i === picker.index ? ' selected' : ''}>${escHtml(s.label())}</option>`).join('');
+}
+$('src-select').addEventListener('change', e => useSource(picker, Number(e.target.value), picker.name, picker.raw));
 
 function setChannelBadge(text, kind){
   const b = $('channel-badge');
@@ -527,11 +580,12 @@ function renderDebugInfo(raw){
   $('debug-wrap').classList.remove('hidden');
 }
 
-// 嘗試多種格式解析；只在文字確認非 JSON 時 fallback
+// 嘗試多種格式解析；HTML 頁面（維護頁、登入頁）不當成資料
 function tryParsePayload(text){
   const trimmed = text.trim();
   try { return JSON.parse(trimmed); } catch {}
-  try { return parseXml(trimmed); } catch {}
+  if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<(!doctype\s+)?html\b/i.test(trimmed)) throw new Error(t('gotHtml'));
+  if (trimmed.startsWith('<')) return parseXml(trimmed);
   return parseCsv(trimmed);
 }
 
@@ -541,7 +595,7 @@ async function fetchThroughChannel(originalUrl, channel){
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const res = await fetch(target, { signal: ctrl.signal, headers: { Accept: 'application/json, text/plain, */*' } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
     let text;
     if (channel.wrapped) {
       const env = await res.json();
@@ -567,17 +621,12 @@ function handleFile(file){
   const rd = new FileReader();
   rd.onload = e => setTimeout(() => {
     try {
-      let data;
-      if (name.endsWith('.json')) data = JSON.parse(e.target.result);
-      else if (name.endsWith('.xml')) data = parseXml(e.target.result);
-      else if (name.endsWith('.csv')) data = parseCsv(e.target.result);
-      else if (isXls) data = parseXlsx(e.target.result);
-      const raw = data;
-      data = unwrapArrayLike(data);
-      if (!Array.isArray(data) || !data.length) throw new Error('Empty or non-array data');
-      data = data.map(r => isPlainObject(r) ? flattenObject(r) : { value: r });
-      prepareGen(data, file.name);
-      showPaging(detectPaging(raw, data.length));
+      let raw;
+      if (name.endsWith('.json')) raw = JSON.parse(e.target.result);
+      else if (name.endsWith('.xml')) raw = parseXml(e.target.result);
+      else if (name.endsWith('.csv')) raw = parseCsv(e.target.result);
+      const p = isXls ? xlsxSources(e.target.result) : jsonSources(raw);
+      useSource(p, p.index, file.name, raw);
     } catch (err) {
       alert(t('parseErr') + err.message);
     } finally {
@@ -601,6 +650,7 @@ $('fetch-btn').addEventListener('click', async () => {
   if (!url) return;
   const channels = $('use-proxy').checked ? PROXY_LIST : PROXY_LIST.slice(0, 1);
   const errors = [];
+  let blocked = false; // 連線層失敗（多為 CORS），改用代理才可能有幫助
   let succeeded = false;
   showLoader(true);
   $('fetch-btn').disabled = true;
@@ -613,22 +663,23 @@ $('fetch-btn').addEventListener('click', async () => {
         const text = await fetchThroughChannel(url, ch);
         const raw = tryParsePayload(text);
         renderDebugInfo(raw);
-        let data = unwrapArrayLike(raw);
-        if (!Array.isArray(data) || !data.length) throw new Error(t('noArray'));
-        data = data.map(r => isPlainObject(r) ? flattenObject(r) : { value: r });
+        const p = jsonSources(raw);
+        if (!p.sources[0].build().length) throw new Error(t('noArray'));
+        useSource(p, p.index, new URL(url).hostname, raw);
         setChannelBadge(t('chOk')(ch.name), 'ok');
-        prepareGen(data, new URL(url).hostname);
-        showPaging(detectPaging(raw, data.length));
         succeeded = true;
         break;
       } catch (e) {
         console.warn(`[${ch.name}]`, e);
         errors.push(`${ch.name}: ${e.message}`);
+        blocked = e instanceof TypeError;
+        // 需要授權的網址常帶金鑰，不轉送給第三方代理
+        if (e.status === 401 || e.status === 403) break;
       }
     }
     if (!succeeded) {
       setChannelBadge(t('chFail'), 'err');
-      alert(t('fetchErr') + '\n  - ' + errors.join('\n  - '));
+      alert(t('fetchErr') + '\n  - ' + errors.join('\n  - ') + (blocked && channels.length === 1 ? '\n\n' + t('proxyHint') : ''));
     }
   } finally {
     $('fetch-btn').disabled = false;
@@ -644,7 +695,7 @@ function prepareGen(data,name){
 $('gen-btn').addEventListener('click',()=>{
   showLoader(true);
   setTimeout(()=>{
-    headers=Object.keys(origData[0]||{});
+    headers=[...new Set(origData.flatMap(Object.keys))];
     sortCol=null;sortDir='asc';
     $('search').value='';
     $('viz-col').innerHTML=headers.map(h=>`<option value="${escHtml(h)}">${escHtml(h)}</option>`).join('');
@@ -746,7 +797,7 @@ function renderStats(){
     
     if(isNum){
       const mean = nums.reduce((a,b)=>a+b,0)/n;
-      const max = Math.max(...nums), min = Math.min(...nums);
+      const max = nums.reduce((a,b)=>a>b?a:b), min = nums.reduce((a,b)=>a<b?a:b);
       const vari = nums.reduce((a,b)=>a+Math.pow(b-mean,2),0)/n;
       
       const formatNum = (num) => Number.isInteger(num) ? num.toLocaleString() : num.toLocaleString('en-US', {maximumFractionDigits: 2});
@@ -880,10 +931,13 @@ function download(blob, filename){
   a.href = url; a.download = filename; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+// 保留 XML 1.0 允許的名稱字元（含中文），其餘換成底線
+const XML_NAME_START = 'A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\u{10000}-\\u{EFFFF}';
+const XML_BAD_CHAR = new RegExp(`[^${XML_NAME_START}0-9.\\-\\u00B7\\u0300-\\u036F\\u203F\\u2040]`, 'gu');
+const XML_GOOD_START = new RegExp(`^[${XML_NAME_START}]`, 'u');
 function xmlTag(h){
-  let n = String(h).replace(/[^A-Za-z0-9_.\-]/g, '_');
-  if (!/^[A-Za-z_]/.test(n)) n = '_' + n;
-  return n;
+  const n = String(h).replace(XML_BAD_CHAR, '_');
+  return XML_GOOD_START.test(n) ? n : '_' + n;
 }
 $('ex-xlsx').addEventListener('click', () => {
   const ws = XLSX.utils.json_to_sheet(viewData);
